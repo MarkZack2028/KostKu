@@ -1,0 +1,51 @@
+# KostKu
+
+Aplikasi Android untuk pemilik kos kecil (10–30 kamar): mencatat kamar, penghuni, tagihan, dan pembayaran secara offline. Proyek kelompok mata kuliah pemrograman Android (Kotlin + Jetpack Compose). Proyek ini dinilai dengan rubrik "Mandatory Project Requirements" (40 poin).
+
+## Baca dulu sebelum mengerjakan apa pun
+
+1. `docs/PRD_KostKu.pdf`: sumber kebenaran untuk fitur, aturan bisnis (BR), kebutuhan fungsional (FR), dan ERD.
+2. `docs/MANDATORY_REQUIREMENTS.md`: syarat penilaian (OOP dan Coverage Checklist). Setiap baris harus punya bukti berupa nama kelas atau file yang nyata.
+3. `docs/ARCHITECTURE.md`: struktur paket, lapisan, dan rencana OOP.
+4. `docs/FEATURE_ASSIGNMENT.md`: daftar fitur dan siapa pemiliknya.
+5. `docs/WORKFLOW.md`: alur kerja git dan Definition of Done.
+
+Kerjakan hanya fitur milik anggota yang sedang memakai sesi ini. Kalau tidak jelas fiturnya yang mana, tanyakan dulu.
+
+## Stack
+
+- Kotlin, Jetpack Compose, Material 3
+- Arsitektur MVVM dengan UI State, `StateFlow`, dan alur data satu arah
+- Navigation Compose
+- Room (data utama), DataStore Preferences (pengaturan)
+- Coroutines dan Flow
+- WorkManager dan Notification (pengingat, pembuatan tagihan otomatis)
+- Tidak ada REST API atau Retrofit: PRD mewajibkan offline penuh (lihat `docs/MANDATORY_REQUIREMENTS.md`, baris REST API)
+
+## Aturan kode (diperiksa langsung oleh penilai)
+
+- **OOP nyata**, bukan hanya data class dan Composable. Interface atau abstract class harus punya minimal dua implementasi konkret. Pewarisan harus punya alasan yang jelas.
+- **Visibility**: `MutableStateFlow` selalu `private`, diekspos sebagai `StateFlow` read-only. Detail implementasi dibuat `private` atau `internal`.
+- **Null safety**: pakai `?.`, `?:`, `let`, `requireNotNull` di titik yang bermakna. Jangan memakai `!!`.
+- Logika bisnis (hitung status tagihan, alokasi pembayaran, format nomor HP) ada di lapisan `domain`, bukan di Composable. Logika ini harus bisa dites tanpa Android.
+- Status tagihan tidak disimpan di database. Status dihitung dari nominal, total pembayaran, dan tanggal jatuh tempo (BR-07).
+- Teks UI memakai bahasa Indonesia. Nama entitas domain mengikuti PRD (`Kamar`, `Penghuni`, `Tagihan`, `Pembayaran`). Nama teknis memakai bahasa Inggris (`Repository`, `ViewModel`, `UiState`).
+- Nama kelas dan file harus stabil. Nama yang sama dipakai di kode, di `docs/MANDATORY_REQUIREMENTS.md`, dan di Class Diagram laporan (Section 7.6). Jangan ganti nama tanpa memperbarui dokumen.
+
+## Definition of Done: berlaku untuk SETIAP fitur
+
+Sebuah fitur belum selesai sebelum semua poin ini terpenuhi:
+
+1. Kode berjalan dan lolos build. Ada minimal satu unit test atau Compose UI test untuk logika fitur itu.
+2. Aturan bisnis dan skenario PRD yang direferensikan fitur itu terpenuhi (lihat tabel di `docs/FEATURE_ASSIGNMENT.md`).
+3. **Dokumentasi fitur dibuat** di `docs/features/F-XX-nama-fitur.md` memakai `docs/features/_TEMPLATE.md`. Dokumentasi harus mencantumkan nama kelas, file, dan fungsi yang sebenarnya, bukan rencana.
+4. **`docs/MANDATORY_REQUIREMENTS.md` diperbarui**: kolom "Bukti aktual" untuk Tabel 3 (OOP) dan Tabel 4 (Coverage) yang disentuh fitur itu diisi dengan nama kelas, file, atau fungsi nyata, dan ✓ dicentang.
+5. Class diagram di `docs/ARCHITECTURE.md` diperbarui kalau ada kelas baru.
+
+Setelah selesai mengimplementasikan sebuah fitur, Claude wajib langsung membuat dokumen pada poin 3 dan 4 tanpa menunggu diminta, lalu merangkum hasilnya.
+
+## Alur git
+
+- Jangan commit langsung ke `main`. Pakai branch `feature/F-XX-nama-singkat`, lalu buat pull request.
+- Pesan commit: `feat(F-03): catat pembayaran sebagian`, `fix(F-04): ...`, `docs(F-03): ...`, `test(F-04): ...`.
+- File inti bersama (`KostDatabase`, `KostKuNavHost`, `Screen`, tema, interface repository) diubah seminimal mungkin dan dikabarkan ke anggota lain agar tidak terjadi konflik merge.
