@@ -28,6 +28,8 @@ Fitur dianggap selesai jika semua poin berikut terpenuhi:
 
 Ganti `F-XX` dan nama fitur. Tempel ke Claude Code di terminal Android Studio.
 
+Memakai Gemini (agent mode) di Android Studio? Ikuti `docs/PANDUAN_AGEN.md`. Aturan untuk agen selain Claude ada di `AGENTS.md`, dan pengganti `/laporan-requirement` ada di `docs/prompts/laporan-requirement.md`.
+
 ```
 Saya mengerjakan fitur F-XX (nama fitur) untuk proyek KostKu.
 

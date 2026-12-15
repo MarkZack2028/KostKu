@@ -32,6 +32,12 @@ sealed class Screen(val route: String) {
         fun buatRute(kamarId: Long) = "penghuni/checkin/$kamarId"
     }
 
+    /** Check-out penghuni aktif (F-02, layar 7). */
+    data object CheckOut : Screen("penghuni/checkout/{penghuniId}") {
+        const val ARG_PENGHUNI_ID = "penghuniId"
+        fun buatRute(penghuniId: Long) = "penghuni/checkout/$penghuniId"
+    }
+
     data object DetailPenghuni : Screen("penghuni/detail/{penghuniId}") {
         const val ARG_PENGHUNI_ID = "penghuniId"
         fun buatRute(penghuniId: Long) = "penghuni/detail/$penghuniId"

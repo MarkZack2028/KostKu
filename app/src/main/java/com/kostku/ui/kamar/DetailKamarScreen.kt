@@ -1,6 +1,7 @@
 package com.kostku.ui.kamar
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,7 @@ import com.kostku.R
 import com.kostku.domain.model.Kamar
 import com.kostku.domain.model.Penghuni
 import com.kostku.ui.base.UiEvent
+import com.kostku.ui.components.BarisInfo
 import com.kostku.ui.theme.Dimens
 import com.kostku.ui.theme.KostKuTheme
 import com.kostku.util.formatRupiah
@@ -60,6 +62,8 @@ fun DetailKamarScreen(
     onKembali: () -> Unit,
     onUbahKamar: (Long) -> Unit,
     onCheckIn: (Long) -> Unit,
+    onCheckOut: (Long) -> Unit,
+    onLihatPenghuni: (Long) -> Unit,
     onSelesaiHapus: (String) -> Unit,
     pesanMasuk: String?,
     onPesanDitampilkan: () -> Unit,
@@ -93,6 +97,8 @@ fun DetailKamarScreen(
         onKembali = onKembali,
         onUbahKamar = onUbahKamar,
         onCheckIn = onCheckIn,
+        onCheckOut = onCheckOut,
+        onLihatPenghuni = onLihatPenghuni,
         onKonfirmasiHapus = viewModel::hapus,
     )
 }
@@ -106,6 +112,8 @@ fun DetailKamarContent(
     onCheckIn: (Long) -> Unit,
     onKonfirmasiHapus: () -> Unit,
     modifier: Modifier = Modifier,
+    onCheckOut: (Long) -> Unit = {},
+    onLihatPenghuni: (Long) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var tampilkanDialogHapus by rememberSaveable { mutableStateOf(false) }
@@ -155,6 +163,8 @@ fun DetailKamarContent(
                     kamar = kamar,
                     uiState = uiState,
                     onCheckIn = { onCheckIn(kamar.id) },
+                    onCheckOut = onCheckOut,
+                    onLihatPenghuni = onLihatPenghuni,
                     onHapus = { tampilkanDialogHapus = true },
                 )
             }
@@ -186,8 +196,11 @@ private fun IsiDetailKamar(
     kamar: Kamar,
     uiState: DetailKamarUiState,
     onCheckIn: () -> Unit,
+    onCheckOut: (Long) -> Unit,
+    onLihatPenghuni: (Long) -> Unit,
     onHapus: () -> Unit,
 ) {
+    val penghuni = uiState.penghuniAktif
     Column(
         verticalArrangement = Arrangement.spacedBy(Dimens.Jarak),
         modifier = Modifier
@@ -213,17 +226,29 @@ private fun IsiDetailKamar(
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (penghuni != null) Modifier.clickable { onLihatPenghuni(penghuni.id) } else Modifier),
+        ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil),
                 modifier = Modifier.padding(Dimens.Jarak),
             ) {
                 Text(stringResource(R.string.bagian_penghuni), style = MaterialTheme.typography.titleMedium)
-                val penghuni = uiState.penghuniAktif
                 if (penghuni != null) {
                     Text(penghuni.nama, style = MaterialTheme.typography.bodyLarge)
                     BarisInfo(stringResource(R.string.label_no_hp), penghuni.noHp)
                     BarisInfo(stringResource(R.string.label_tanggal_masuk), penghuni.tanggalMasuk.formatTanggal())
+                    BarisInfo(
+                        stringResource(R.string.label_jatuh_tempo),
+                        stringResource(R.string.jatuh_tempo_setiap_tanggal, penghuni.tanggalJatuhTempo),
+                    )
+                    Text(
+                        text = stringResource(R.string.lihat_detail_penghuni),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 } else {
                     Text(stringResource(R.string.belum_ada_penghuni), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -239,6 +264,16 @@ private fun IsiDetailKamar(
             ) { Text(stringResource(R.string.aksi_check_in)) }
         }
 
+        // Check-out hanya untuk kamar yang punya penghuni aktif (UC-06).
+        if (penghuni != null) {
+            OutlinedButton(
+                onClick = { onCheckOut(penghuni.id) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.UkuranSentuhMinimum),
+            ) { Text(stringResource(R.string.aksi_check_out_penghuni)) }
+        }
+
         OutlinedButton(
             onClick = onHapus,
             enabled = !uiState.isMenghapus,
@@ -250,19 +285,6 @@ private fun IsiDetailKamar(
             Icon(Icons.Filled.Delete, contentDescription = null)
             Text(stringResource(R.string.aksi_hapus_kamar), modifier = Modifier.padding(start = Dimens.JarakKecil))
         }
-    }
-}
-
-@Composable
-private fun BarisInfo(label: String, nilai: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        Text(text = nilai, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
