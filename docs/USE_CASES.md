@@ -93,7 +93,7 @@ Konvensi:
   6. Sistem memperbarui data kamar.
 - **Alur alternatif dan pengecualian**:
   - E1 (turunan dari aturan keunikan di UC-02): nomor kamar diubah menjadi nomor yang sudah dipakai, sehingga sistem menolak perubahan.
-- **Pascakondisi (turunan)**: data kamar tersimpan dengan nilai baru. Pengaruh perubahan tarif terhadap penghuni aktif dan tagihan berikutnya tidak diatur PRD (lihat §6, Q-11).
+- **Pascakondisi (turunan)**: data kamar tersimpan dengan nilai baru. Keputusan Q-12: `tarif_sewa` penghuni aktif ikut diperbarui dalam satu transaksi dan berlaku untuk tagihan periode berikutnya; tagihan yang sudah dibuat tidak berubah.
 
 ### UC-04 Menghapus atau Mengarsipkan Kamar
 
@@ -139,7 +139,7 @@ Konvensi:
   - E1 (BR-02, flowchart SC-02): kamar tidak KOSONG, sehingga tombol check-in tidak tersedia.
   - A1 (SC-03): pemilik mengganti jatuh tempo default menjadi tanggal lain dalam rentang 1–28, misalnya 15.
   - E2 (flowchart SC-02): data tidak valid, sehingga sistem menampilkan pesan galat dan pemilik mengisi ulang.
-  - Ambigu: check-in setelah tanggal jatuh tempo di bulan yang sama (Q-01).
+  - A (keputusan Q-01): check-in setelah tanggal jatuh tempo di bulan yang sama membuat tagihan pertama yang jatuh tempo pada hari check-in, tanpa prorata. Formulir check-in menampilkan petunjuk untuk mempertimbangkan menyamakan jatuh tempo dengan tanggal masuk.
 - **Pascakondisi (turunan)**: penghuni aktif (`tanggal_keluar` null), kamar TERISI, dan tagihan periode pertama terbentuk.
 
 ### UC-06 Check-out Penghuni
@@ -211,7 +211,9 @@ Konvensi:
   - A1 (flowchart SC-03): siklus sewa baru belum dimulai, sehingga penghuni dilewati.
   - A2 (BR-14, SC-03): pemeriksaan berjalan lebih dari sekali dalam satu periode, tetapi hanya satu tagihan yang terbentuk.
   - A3 (FR-33): penghuni yang sudah check-out tidak diproses.
-  - Ambigu: kapan tagihan periode berikutnya dibuat (Q-04) dan jatuh tempo tagihan pertama jika check-in setelah tanggal jatuh tempo (Q-01).
+  - Keputusan Q-04: tagihan periode P dibuat pada tanggal yang lebih awal di antara tanggal 1 bulan P dan (jatuh tempo P dikurangi `hari_sebelum`), secara idempoten.
+  - Keputusan Q-01: tagihan pertama dibuat saat check-in; jika jatuh tempo bulan itu sudah lewat, tagihan pertama jatuh tempo pada hari check-in.
+  - Keputusan D-02: tombol manual "Buat Tagihan" hanya ada di build debug.
 - **Pascakondisi (turunan)**: setiap penghuni aktif punya tepat satu tagihan untuk setiap periode yang siklusnya sudah dimulai. Nominal tagihan sama dengan tarif sewa (flowchart SC-03).
 
 ### UC-09 Mencatat Pembayaran
@@ -239,9 +241,9 @@ Konvensi:
   - E1 (BR-13, SC-07): nominal melebihi sisa tagihan, sehingga ditolak dengan pesan "nominal melebihi sisa tagihan". Tidak ada data yang tersimpan.
   - E2 (BR-13, SC-07): nominal 0 atau kosong, sehingga ditolak dengan pesan "nominal harus lebih dari nol". Tidak ada data yang tersimpan.
   - A1 (SC-05): pembayaran sebagian. Status tetap BELUM atau MENUNGGAK dengan sisa lebih dari 0.
-  - A2 (BR-05, SC-06): beberapa tagihan dipilih. Pembayaran dipecah menjadi satu catatan per tagihan dengan `transaksi_id` yang sama, dimulai dari periode tertua (flowchart SC-06).
+  - A2 (BR-05, SC-06, keputusan Q-02): beberapa tagihan dipilih. Sistem menyimpan satu `Pembayaran` dengan satu `AlokasiPembayaran` per tagihan, dimulai dari periode tertua (flowchart SC-06).
   - A3 (SC-04, flowchart SC-04): pemilik mengisi metode pembayaran (tunai atau transfer).
-  - Ambigu: entitas `AlokasiPembayaran` (Q-02) dan pembayaran di muka (Q-03).
+  - Keputusan Q-03: tidak ada pembayaran di muka. Pembayaran hanya untuk tagihan yang sudah ada, dan nominal maksimal sama dengan total sisa tagihan yang dipilih.
 - **Pascakondisi (turunan)**: pembayaran tersimpan dengan tanggal bayar, sedangkan status dan sisa tagihan terkait berubah sesuai BR-07.
 
 ### UC-10 Mengambil Foto Bukti Pembayaran
@@ -276,7 +278,7 @@ Konvensi:
   4. Sistem menampilkan foto bukti jika tersedia.
 - **Alur alternatif dan pengecualian**:
   - A1 (turunan, BR-10): pembayaran tanpa foto, sehingga detail tampil tanpa foto.
-  - A2 (SC-06): pembayaran multi-periode ditampilkan sebagai satu transaksi.
+  - A2 (SC-06, keputusan Q-02): pembayaran multi-periode adalah satu `Pembayaran` dengan beberapa alokasi, sehingga tampil sebagai satu transaksi.
   - A3 (US-05 langkah 11): penghuni yang sudah check-out tetap punya riwayat yang dapat dibuka.
   - E1 (turunan): berkas foto hilang dari penyimpanan. Penanganannya tidak diatur PRD.
 - **Pascakondisi (turunan)**: tidak ada data yang berubah.
@@ -298,7 +300,7 @@ Konvensi:
   - A1 (flowchart SC-08): pengingat nonaktif, sehingga proses selesai tanpa notifikasi.
   - A2 (flowchart SC-08, SC-08): tidak ada tagihan yang memenuhi syarat, sehingga tidak ada notifikasi. Penghuni yang semua tagihannya lunas tidak muncul.
   - A3 (SC-08, SC-15): pemilik mengetuk notifikasi, lalu membuka daftar kamar atau halaman Tagihan.
-  - Ambigu: US-08 langkah 4 menyebut "penghuni aktif", sedangkan BR-09 dan flowchart SC-08 mencakup semua tagihan belum lunas (Q-09).
+  - Keputusan Q-09: pengingat mencakup semua tagihan belum lunas, termasuk milik penghuni yang sudah check-out (BR-09, flowchart SC-08). Kalimat "penghuni aktif" di US-08 tidak dipakai.
 - **Pascakondisi (turunan)**: paling banyak satu notifikasi ringkasan per hari.
 
 ### UC-13 Melihat Rekap Pemasukan
@@ -404,7 +406,7 @@ Konvensi:
   - A1 (US-13, FR-40): WhatsApp tidak terpasang, sehingga sistem menawarkan opsi menyalin pesan.
   - A2 (flowchart SC-15, SC-15): tagihan MENUNGGAK memakai template menunggak; selain itu memakai template sebelum jatuh tempo.
   - A3 (BR-16): penghuni yang sudah check-out tetapi masih menunggak tetap dapat diingatkan.
-  - E1 (flowchart SC-15): nomor HP tidak valid, sehingga sistem menampilkan pesan "lengkapi nomor HP penghuni" (lihat §5, S-05).
+  - E1 (flowchart SC-15): nomor HP tidak valid, sehingga sistem menampilkan pesan "lengkapi nomor HP penghuni" (lihat §5, S-05; keputusan Q-11).
   - A4 (SC-15): setelah kembali ke aplikasi, tagihan menampilkan keterangan "Diingatkan hari ini".
 - **Pascakondisi**: `terakhir_diingatkan` pada tagihan terisi waktu saat WhatsApp dibuka (BR-17). Aplikasi tidak mengirim pesan sendiri.
 
@@ -428,27 +430,27 @@ Perbedaan antara diagram (hal. 16 dan 20–34) dan teks PRD, atau antarbagian te
 |---|---|---|---|---|
 | S-01 | Asosiasi aktor UC-10, UC-14, UC-17 | Diagram hal. 16 tidak punya garis asosiasi dari Pemilik Kos ke UC-10, UC-14, dan UC-17. Ketiganya hanya terhubung lewat «extend» | Tabel Daftar Use Case menulis aktor "Pemilik Kos" untuk ketiganya | Apakah garis asosiasi perlu ditambahkan di diagram laporan, atau tabelnya cukup dibaca sebagai aktor tidak langsung? |
 | S-02 | Pemicu UC-08 | Diagram hanya menghubungkan UC-08 ke Penjadwal Sistem | US-12 langkah 5 dan flowchart SC-03: pemeriksaan juga berjalan "saat aplikasi dibuka", yang dipicu pemilik membuka aplikasi | Apakah pemicu "aplikasi dibuka" tetap dianggap aktor Penjadwal Sistem? |
-| S-03 | Cakupan pengingat UC-12 | Flowchart SC-08: "Ambil tagihan yang belum lunas", tanpa syarat penghuni aktif. BR-09 juga tidak menyebut penghuni aktif | US-08 langkah 4: "setiap penghuni aktif" | Lihat Q-09 |
+| S-03 | Cakupan pengingat UC-12 | Flowchart SC-08: "Ambil tagihan yang belum lunas", tanpa syarat penghuni aktif. BR-09 juga tidak menyebut penghuni aktif | US-08 langkah 4: "setiap penghuni aktif" | Diputuskan (Q-09): ikuti BR-09 dan flowchart SC-08 |
 | S-04 | Urutan pencatatan waktu UC-17 | Flowchart SC-15 dan BR-17: waktu dicatat saat WhatsApp dibuka, sebelum pemilik menekan kirim | US-13: "Sistem mencatat waktu terakhir diingatkan" ditulis setelah langkah pemilik menekan kirim | Urutan langkah US-13 perlu disesuaikan atau tidak? Aplikasi tidak bisa mengetahui apakah pesan benar-benar dikirim |
-| S-05 | Nomor HP tidak valid di UC-17 | Flowchart SC-15: tombol WhatsApp bisa ditekan, lalu sistem menampilkan "Pesan: lengkapi nomor HP penghuni" | BR-16: tombol WhatsApp hanya tersedia untuk penghuni dengan nomor HP valid | Lihat Q-11 dan `DESIGN.md` D-13 |
+| S-05 | Nomor HP tidak valid di UC-17 | Flowchart SC-15: tombol WhatsApp bisa ditekan, lalu sistem menampilkan "Pesan: lengkapi nomor HP penghuni" | BR-16: tombol WhatsApp hanya tersedia untuk penghuni dengan nomor HP valid | Diputuskan (Q-11, D-13): ikuti flowchart SC-15; BR-16 di PRD perlu diubah |
 | S-06 | Judul flowchart | Gambar 4 "SC-03 Pembuatan tagihan bulanan otomatis" hanya menggambarkan pembuatan tagihan berkala | Tabel SC-03 "Check-in di tengah bulan dengan jatuh tempo khusus". Langkah mengganti jatuh tempo hanya ada di flowchart SC-02 | Perlukah flowchart SC-03 memuat check-in dengan jatuh tempo khusus? |
 
-## 6. Perlu dikonfirmasi
+## 6. Keputusan tim
 
-Pertanyaan lama dirujuk dengan ID-nya. Pertanyaan baru diberi nomor lanjutan dan berstatus **usulan** sampai dicatat di `ARCHITECTURE.md` §6.
+Semua pertanyaan di bawah sudah diputuskan tim. Rincian dan alasannya ada di `DECISIONS.md`.
 
-| ID | Pertanyaan | Use case |
-|---|---|---|
-| Q-01 | Jatuh tempo tagihan pertama jika check-in setelah tanggal jatuh tempo bulan itu | UC-05, UC-08 |
-| Q-02 | `AlokasiPembayaran` vs `transaksi_id` | UC-09 |
-| Q-03 | Pembayaran di muka untuk tagihan yang belum dibuat | UC-09 |
-| Q-04 | Waktu pembuatan tagihan periode berikutnya | UC-08 |
-| D-01, D-06 | Status "JATUH TEMPO" dan label "Tunggak" di desain vs tiga status BR-07 | UC-01, UC-07 |
-| D-02 | Tombol manual "Buat Tagihan Januari 2027" vs UC-08 otomatis | UC-08 |
-| D-03, D-13 | Tanda terima WhatsApp dan "Nomor belum tersedia" vs BR-16 | UC-17 |
-| D-04 | Template pesan dan nama kos tidak ada di Pengaturan, padahal FR-37 meminta template dapat diubah | UC-15, UC-17 |
-| D-12 | Lonceng di Beranda tidak dijelaskan PRD | UC-12 |
-| Q-09 (usulan) | Apakah notifikasi pengingat mencakup tagihan milik penghuni yang sudah check-out? US-08 menyebut "penghuni aktif", sedangkan BR-09, flowchart SC-08, dan BR-16 (untuk WhatsApp) tidak membatasi | UC-12 |
-| Q-10 (usulan) | Apa batas "Akan jatuh tempo" untuk filter FR-35: sama dengan `hari_sebelum` pengingat (default H-3), atau semua tagihan BELUM? | UC-07, UC-17 |
-| Q-11 (usulan) | Jika nomor HP tidak valid, tombol WhatsApp disembunyikan (BR-16) atau tetap tampil lalu meminta pemilik melengkapi nomor (flowchart SC-15)? Nomor HP wajib saat check-in, jadi kapan nomor bisa tidak valid? | UC-17 |
-| Q-12 (usulan) | Apakah perubahan tarif kamar (UC-03) mengubah `tarif_sewa` penghuni aktif dan tagihan berikutnya? Desain 04c menulis "Tarif contoh baru berlaku untuk periode berikutnya" | UC-03, UC-08 |
+| ID | Pertanyaan | Use case | Keputusan |
+|---|---|---|---|
+| Q-01 | Jatuh tempo tagihan pertama jika check-in setelah tanggal jatuh tempo bulan itu | UC-05, UC-08 | Jika jatuh tempo bulan itu sudah lewat, tagihan pertama jatuh tempo pada hari check-in. Tanpa prorata |
+| Q-02 | `AlokasiPembayaran` vs `transaksi_id` | UC-09, UC-11 | Pakai `AlokasiPembayaran`; `transaksi_id` tidak dipakai |
+| Q-03 | Pembayaran di muka untuk tagihan yang belum dibuat | UC-09 | Tidak boleh; dicatat sebagai pengembangan lanjutan |
+| Q-04 | Waktu pembuatan tagihan periode berikutnya | UC-08 | Tanggal yang lebih awal di antara tanggal 1 bulan P dan (jatuh tempo P dikurangi `hari_sebelum`), idempoten |
+| D-01, D-06 | Status "JATUH TEMPO" dan label "Tunggak" di desain vs tiga status BR-07 | UC-01, UC-07 | "Jatuh tempo" hanya penanda visual; enum tetap 3 nilai. Label "Menunggak" di semua layar |
+| D-02 | Tombol manual "Buat Tagihan Januari 2027" vs UC-08 otomatis | UC-08 | Tombol hanya di build debug; pembuatan resmi oleh worker |
+| D-03, D-13 | Tanda terima WhatsApp dan "Nomor belum tersedia" vs BR-16 | UC-17 | Tanda terima (14d) tidak dikerjakan di versi ini. Nomor tidak valid: sistem meminta pemilik melengkapi nomor |
+| D-04 | Template pesan dan nama kos tidak ada di Pengaturan, padahal FR-37 meminta template dapat diubah | UC-15, UC-17 | Tambah bagian "Pesan WhatsApp" di Pengaturan |
+| D-12 | Lonceng di Beranda tidak dijelaskan PRD | UC-12 | Pintasan ke Tagihan dengan filter "Akan jatuh tempo" dan "Menunggak"; badge = jumlah tagihan akan jatuh tempo ditambah yang menunggak |
+| Q-09 | Apakah notifikasi pengingat mencakup tagihan milik penghuni yang sudah check-out? | UC-12 | Ya, semua tagihan belum lunas |
+| Q-10 | Batas "Akan jatuh tempo" untuk filter FR-35 | UC-07, UC-17 | Sama dengan `hari_sebelum` (default H-3) |
+| Q-11 | Tombol WhatsApp jika nomor HP tidak valid | UC-17 | Tombol tetap tampil untuk tagihan belum lunas; sistem meminta pemilik melengkapi nomor |
+| Q-12 | Apakah perubahan tarif kamar mengubah `tarif_sewa` penghuni aktif dan tagihan berikutnya? | UC-03, UC-08 | Ya, untuk tagihan periode berikutnya; tagihan yang sudah dibuat tidak berubah |

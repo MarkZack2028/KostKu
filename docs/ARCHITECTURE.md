@@ -79,13 +79,13 @@ Enum: `StatusKamar { KOSONG, TERISI }` (BR-01), `StatusTagihan { LUNAS, BELUM, M
   - `BELUM` jika total < nominal dan hari ini belum melewati jatuh tempo.
   - `MENUNGGAK` jika total < nominal dan hari ini sudah melewati jatuh tempo.
 - **BR-13 Validasi nominal**: harus > 0 dan tidak boleh melebihi total sisa tagihan yang dipilih. Jika tidak valid, tidak ada data yang tersimpan.
-- **BR-05 dan SC-06**: satu pembayaran untuk beberapa tagihan dipecah menjadi satu catatan per tagihan dengan `transaksiId` yang sama. Alokasi dimulai dari periode tertua.
+- **BR-05 dan SC-06 (keputusan Q-02)**: satu pembayaran untuk beberapa tagihan disimpan sebagai satu `Pembayaran` dengan beberapa `AlokasiPembayaran`, satu per tagihan. Alokasi dimulai dari periode tertua. `transaksiId` tidak dipakai.
 - **BR-14 dan FR-27**: tidak boleh ada tagihan ganda untuk (penghuni, periode). Pemeriksaan dilakukan di logika dan dijaga oleh constraint `UNIQUE` di Room.
 - **BR-12**: kamar dengan penghuni aktif tidak boleh dihapus. Kamar dengan riwayat diarsipkan (`isArsip`), kamar tanpa riwayat dihapus permanen.
 - **BR-08**: perubahan jatuh tempo default hanya berlaku untuk penghuni baru. Rentang 1–28.
-- **BR-09**: notifikasi pengingat berupa satu ringkasan per hari, hanya untuk tagihan belum lunas yang jatuh tempo dalam N hari (default H-3) atau sudah lewat.
+- **BR-09**: notifikasi pengingat berupa satu ringkasan per hari, hanya untuk tagihan belum lunas yang jatuh tempo dalam N hari (default H-3) atau sudah lewat, termasuk milik penghuni yang sudah check-out (keputusan Q-09).
 - **BR-11**: rekap pemasukan dihitung dari `tanggalBayar` di bulan terpilih. Total sisa tagihan ditampilkan terpisah.
-- **BR-16 dan BR-17**: tombol WhatsApp hanya untuk tagihan belum lunas dan penghuni dengan nomor HP valid (termasuk penghuni yang sudah check-out tetapi menunggak). Aplikasi hanya membuka WhatsApp, tidak mengirim otomatis. Waktu terakhir diingatkan dicatat saat WhatsApp dibuka.
+- **BR-16 dan BR-17 (keputusan Q-11)**: tombol WhatsApp tampil untuk tagihan belum lunas, termasuk milik penghuni yang sudah check-out tetapi menunggak. WhatsApp hanya dibuka untuk nomor HP yang valid; jika tidak valid, sistem meminta pemilik melengkapi nomor. Aplikasi hanya membuka WhatsApp, tidak mengirim otomatis. Waktu terakhir diingatkan dicatat saat WhatsApp dibuka.
 
 ## 6. Pertanyaan terbuka dari PRD (perlu keputusan tim)
 

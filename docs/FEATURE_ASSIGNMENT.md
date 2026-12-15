@@ -56,7 +56,7 @@ Topik ini tidak ada pemilik tunggal, tetapi nilainya terhitung untuk seluruh tim
 - **Aksesibilitas dan konsistensi UI** (baris 9): semua layar memakai badge status yang sama (warna + teks), `contentDescription`, ukuran sentuh minimum.
 - **Animasi dan polish** (baris 21): minimal satu animasi bermakna per fitur, mis. transisi badge atau `AnimatedVisibility`.
 - **Unit test**: setiap pemilik fitur menulis minimal satu tes untuk logika fiturnya.
-- **Laporan**: Tabel 3, Tabel 4, dan Class Diagram (Section 7.6) disusun dari `docs/MANDATORY_REQUIREMENTS.md` dan `docs/ARCHITECTURE.md`, yang diisi bertahap oleh setiap pemilik fitur.
+- **Laporan**: Tabel 3, Tabel 4, dan Class Diagram (Section 7.6) disusun dari `docs/mandatory-requirements/README.md` (diisi lewat `/laporan-requirement`) dan `docs/ARCHITECTURE.md`, yang diisi bertahap oleh setiap pemilik fitur.
 
 ## 5. Papan klaim fitur
 

@@ -60,8 +60,8 @@ Konvensi:
 | BR-01 | Status kamar KOSONG atau TERISI | F-01, F-02 | SC-01, SC-02, SC-09 | Unit: kamar baru KOSONG; check-in menjadikannya TERISI; check-out mengembalikannya ke KOSONG |
 | BR-02 | Check-in hanya pada kamar KOSONG | F-02 | SC-02 | Unit: check-in ke kamar TERISI ditolak. UI: tombol check-in tidak tampil di kamar TERISI |
 | BR-03 | Check-out mencatat tanggal keluar dan kamar menjadi KOSONG | F-02 | SC-09 | Unit: setelah check-out, `tanggalKeluar` terisi dan status kamar KOSONG |
-| BR-04 | Data penghuni yang check-out tetap disimpan | F-02 | SC-09 (SC-13 merujuk BR-04, lihat Q-08) | Unit: penghuni yang check-out masih bisa diambil dari repository beserta tagihannya |
-| BR-05 | Pembayaran terhubung ke satu tagihan; multi-periode dipecah dengan `transaksi_id` sama | F-03 | SC-06 | Unit: Rp2.400.000 untuk tiga tagihan menghasilkan tiga catatan Rp800.000 dengan `transaksiId` sama, urut dari periode tertua |
+| BR-04 | Data penghuni yang check-out tetap disimpan | F-02 | SC-09 (rujukan BR-04 di SC-13 maksudnya Batasan 04, keputusan Q-08) | Unit: penghuni yang check-out masih bisa diambil dari repository beserta tagihannya |
+| BR-05 | Pembayaran terhubung ke satu tagihan; multi-periode dipecah dengan `transaksi_id` sama | F-03 | SC-06 | Unit: Rp2.400.000 untuk tiga tagihan menghasilkan satu `Pembayaran` dengan tiga `AlokasiPembayaran` Rp800.000, urut dari periode tertua (keputusan Q-02) |
 | BR-06 | Periode format YYYY-MM, bulan saat siklus dimulai | F-11 | SC-02, SC-03 | Unit: check-in 1 Januari 2027 menghasilkan periode `2027-01`; check-in 15 Januari 2027 juga menghasilkan `2027-01` |
 | BR-07 | Status dihitung: LUNAS, BELUM, MENUNGGAK | F-04 | SC-04, SC-05 | Unit `HitungStatusTagihan`: Rp400.000 dari Rp800.000 dengan jatuh tempo 15 Februari menghasilkan BELUM pada 10 dan 15 Februari, MENUNGGAK pada 16 Februari, dan LUNAS setelah Rp800.000 terbayar |
 | BR-08 | Default jatuh tempo 1–28 hanya untuk penghuni baru | F-08, F-02 | SC-03, SC-12 | Unit: mengubah default 5 menjadi 10 tidak mengubah `tanggalJatuhTempo` penghuni lama; input 0 dan 29 ditolak |
@@ -72,7 +72,7 @@ Konvensi:
 | BR-13 | Nominal > 0 dan tidak melebihi sisa | F-03 | SC-06, SC-07 | Unit: sisa Rp300.000 menolak Rp500.000 dan Rp0 serta menerima Rp300.000; repository tidak dipanggil saat ditolak |
 | BR-14 | Tidak boleh ada tagihan ganda (penghuni, periode) | F-11 | SC-03 | Unit: generator dijalankan dua kali menghasilkan satu tagihan. Instrumented Room: insert ganda ditolak constraint `UNIQUE` |
 | BR-15 | Data utama lokal dan dapat diakses tanpa internet | Semua | SC-13 | Manual: SC-13 dalam mode pesawat |
-| BR-16 | Tombol WhatsApp hanya untuk tagihan belum lunas dan nomor HP valid; penghuni check-out yang menunggak tetap bisa diingatkan | F-12 | SC-15 | Unit: aturan tampil tombol untuk LUNAS, BELUM, MENUNGGAK, nomor kosong, dan penghuni check-out. Lihat Q-11 |
+| BR-16 | Tombol WhatsApp hanya untuk tagihan belum lunas dan nomor HP valid; penghuni check-out yang menunggak tetap bisa diingatkan | F-12 | SC-15 | Unit: aturan tampil tombol untuk LUNAS, BELUM, MENUNGGAK, nomor kosong, dan penghuni check-out. Nomor tidak valid meminta pemilik melengkapi nomor (keputusan Q-11) |
 | BR-17 | Hanya membuka WhatsApp; waktu terakhir diingatkan dicatat saat dibuka | F-12 | SC-15 | Unit: `PhoneNumberFormatter` mengubah 0812… menjadi 62812…. Unit: `terakhirDiingatkan` terisi saat intent dibuat |
 
 ## 3. Kebutuhan non-fungsional (NFR)
@@ -139,16 +139,21 @@ Tidak ada. Semua FR-01 sampai FR-40 masuk ke salah satu fitur F-01 sampai F-12. 
 | FR tanpa use case | 2 |
 | FR yang hanya tersirat di skenario | 17 |
 
-## 5. Perlu dikonfirmasi
+## 5. Keputusan dan pertanyaan tersisa
+
+Pertanyaan Q-01 sampai Q-12 dan D-01 sampai D-13 sudah diputuskan tim. Rincian ada di `DECISIONS.md`.
+
+| ID | Keputusan | Kebutuhan |
+|---|---|---|
+| Q-08 | Rujukan "BR-04" di SC-13 maksudnya Batasan 04 | BR-04, BR-15 |
+| Q-09 | Notifikasi mencakup tagihan penghuni yang sudah check-out | FR-18, BR-09 |
+| Q-10 | Batas "Akan jatuh tempo" sama dengan `hari_sebelum` (default H-3) | FR-35 |
+| Q-11 | Tombol WhatsApp tetap tampil; nomor tidak valid meminta pemilik melengkapi nomor | FR-36, BR-16 |
+| D-02 | Tombol manual pembuatan tagihan hanya di build debug | FR-25, FR-26 |
+| D-04 | Tambah bagian "Pesan WhatsApp" di Pengaturan | FR-37 |
+
+Pertanyaan yang masih terbuka:
 
 | ID | Pertanyaan | Kebutuhan |
 |---|---|---|
-| Q-08 | Rujukan "BR-04" di SC-13 kemungkinan maksudnya Batasan 04 | BR-04, BR-15 |
-| Q-09 | Cakupan notifikasi untuk penghuni yang sudah check-out | FR-18, BR-09 |
-| Q-10 | Batas "Akan jatuh tempo" untuk filter | FR-35 |
-| Q-11 | Tombol WhatsApp untuk nomor tidak valid | FR-36, BR-16 |
-| D-02 | Tombol manual pembuatan tagihan | FR-25, FR-26 |
-| D-04 | Template pesan di Pengaturan | FR-37 |
 | — (baru) | Apakah skenario untuk FR-03 (ubah kamar) dan FR-22 (tema) perlu ditambahkan ke PRD, atau cukup diuji lewat unit test? | FR-03, FR-22 |
-
-Pertanyaan Q-05 sampai Q-08 dijelaskan di `USER_SCENARIOS.md`; Q-09 sampai Q-12 di `USE_CASES.md` §6. Semua pertanyaan baru perlu dicatat di `ARCHITECTURE.md` §6 setelah tim menyetujuinya.

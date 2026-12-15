@@ -58,7 +58,7 @@ Isi hanya jika fitur ini menyumbang bukti. Hapus baris yang tidak relevan.
 
 ## 6. Coverage Checklist (Tabel 4)
 
-Baris Tabel 4 yang disentuh fitur ini. Nomor mengikuti `docs/MANDATORY_REQUIREMENTS.md`. Isi yang sama harus sudah dipindahkan ke file itu.
+Baris Tabel 4 yang disentuh fitur ini. Nomor mengikuti Table 4 di `docs/mandatory-requirements/README.md`. Bukti lengkapnya dicatat lewat `/laporan-requirement`.
 
 | # | Topik | Di mana (kelas / file / fungsi) |
 |---|---|---|

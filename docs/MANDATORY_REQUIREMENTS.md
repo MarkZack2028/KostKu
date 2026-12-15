@@ -5,9 +5,8 @@ Ide proyek bebas, tetapi persyaratan ini wajib dan dinilai. Setiap baris harus t
 Cara memakai dokumen ini:
 
 - Kolom **Rencana** berisi usulan lokasi (sebelum kode ada). Kolom ini boleh diubah.
-- Kolom **Bukti aktual** diisi oleh pemilik fitur **setelah** kodenya ada, dengan nama kelas, file, atau fungsi yang sebenarnya.
-- Centang ✓ hanya setelah bukti aktual terisi dan sudah dicek di kode.
-- Isi tabel ini disalin ke laporan (Tabel 3 dan Tabel 4). Nama kelas di sini harus **identik** dengan Class Diagram di Section 7.6 laporan.
+- Kolom **Bukti aktual** dan ✓ di dokumen ini **tidak diisi** (keputusan T-03). Bukti dicatat di `docs/mandatory-requirements/README.md` (rekap) dan `docs/mandatory-requirements/fitur/` (per fitur) dengan menjalankan `/laporan-requirement` setelah fitur lulus build dan test.
+- Rekap di `docs/mandatory-requirements/README.md` yang disalin ke laporan (Tabel 3 dan Tabel 4). Nama kelas di rekap harus **identik** dengan Class Diagram di Section 7.6 laporan.
 
 ---
 
