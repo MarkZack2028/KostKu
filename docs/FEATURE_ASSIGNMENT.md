@@ -64,7 +64,7 @@ Isi nama dan perbarui status. Status: `Belum` → `Dikerjakan` → `Selesai` (se
 
 | Fitur | Pemilik | Branch | Status | Dokumentasi |
 |---|---|---|---|---|
-| Fondasi (M0) | | `feature/M0-fondasi` | Belum | |
+| Fondasi (M0) | Niko Aditya Alansyah | `feature/M0-fondasi` | Selesai | [M0-fondasi.md](features/M0-fondasi.md) |
 | F-01 | | `feature/F-01-kamar` | Belum | |
 | F-02 | | `feature/F-02-penghuni` | Belum | |
 | F-03 | | `feature/F-03-pembayaran` | Belum | |
