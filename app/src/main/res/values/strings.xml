@@ -17,4 +17,50 @@
     <string name="judul_backup">Backup dan Restore</string>
 
     <string name="placeholder_layar">Layar %1$s belum dibuat (%2$s).</string>
+
+    <!-- F-01 Manajemen kamar -->
+    <string name="judul_daftar_kamar">Daftar Kamar</string>
+    <string name="judul_tambah_kamar">Tambah Kamar</string>
+    <string name="judul_ubah_kamar">Ubah Kamar</string>
+    <string name="nama_kamar">Kamar %1$s</string>
+    <string name="tarif_per_bulan">%1$s / bulan</string>
+    <string name="penghuni_kamar">Penghuni: %1$s</string>
+    <string name="belum_ada_penghuni">Belum ada penghuni</string>
+    <string name="status_kamar_kosong">KOSONG</string>
+    <string name="status_kamar_terisi">TERISI</string>
+    <string name="cari_kamar">Cari kamar atau penghuni</string>
+    <string name="hapus_pencarian">Hapus pencarian</string>
+    <string name="filter_semua">Semua (%1$d)</string>
+    <string name="filter_terisi">Terisi (%1$d)</string>
+    <string name="filter_kosong">Kosong (%1$d)</string>
+    <string name="kamar_kosong_judul">Belum ada kamar</string>
+    <string name="kamar_kosong_isi">Tambahkan kamar pertama untuk mulai mencatat penghuni dan tagihan.</string>
+    <string name="kamar_tidak_cocok">Tidak ada kamar yang cocok dengan pencarian atau filter.</string>
+    <string name="kamar_tidak_ditemukan">Kamar tidak ditemukan.</string>
+    <string name="aksi_tambah_kamar">Tambah Kamar</string>
+    <string name="aksi_kembali">Kembali</string>
+    <string name="aksi_ubah_kamar">Ubah kamar</string>
+    <string name="aksi_hapus_kamar">Hapus atau Arsipkan Kamar</string>
+    <string name="aksi_check_in">Check-in Penghuni</string>
+    <string name="aksi_simpan">Simpan</string>
+    <string name="aksi_batal">Batal</string>
+    <string name="aksi_hapus">Hapus</string>
+    <string name="bagian_info_kamar">Informasi Kamar</string>
+    <string name="bagian_penghuni">Penghuni Aktif</string>
+    <string name="label_tarif">Tarif bulanan</string>
+    <string name="label_catatan">Catatan</string>
+    <string name="label_no_hp">Nomor HP</string>
+    <string name="label_tanggal_masuk">Tanggal masuk</string>
+    <string name="field_nomor_kamar">Nomor Kamar *</string>
+    <string name="field_tarif_bulanan">Tarif Bulanan (Rp) *</string>
+    <string name="field_catatan">Catatan (Opsional)</string>
+    <string name="petunjuk_nomor_kamar">Contoh: 01. Ditampilkan sebagai \"Kamar 01\".</string>
+    <string name="petunjuk_ubah_tarif">Tarif baru berlaku untuk tagihan periode berikutnya. Tagihan yang sudah dibuat tidak berubah.</string>
+    <string name="galat_nomor_kosong">Nomor kamar wajib diisi.</string>
+    <string name="galat_nomor_dipakai">Nomor kamar sudah dipakai.</string>
+    <string name="galat_nomor_dipakai_arsip">Nomor ini dipakai kamar yang sudah diarsipkan.</string>
+    <string name="galat_tarif_kosong">Tarif bulanan wajib diisi.</string>
+    <string name="galat_tarif_tidak_valid">Tarif bulanan harus lebih dari Rp0.</string>
+    <string name="dialog_hapus_judul">Hapus Kamar %1$s?</string>
+    <string name="dialog_hapus_isi">Kamar yang belum pernah dihuni akan dihapus permanen. Kamar yang pernah dihuni akan diarsipkan agar riwayat penghuni, tagihan, dan pembayarannya tetap tersimpan. Kamar yang masih berpenghuni tidak bisa dihapus.</string>
 </resources>

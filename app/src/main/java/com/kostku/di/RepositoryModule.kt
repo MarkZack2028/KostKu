@@ -1,5 +1,6 @@
 package com.kostku.di
 
+import com.kostku.data.local.RoomTransactionRunner
 import com.kostku.data.preferences.SettingsDataStore
 import com.kostku.data.repository.KamarRepositoryImpl
 import com.kostku.data.repository.PembayaranRepositoryImpl
@@ -10,6 +11,7 @@ import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
 import com.kostku.domain.repository.SettingsRepository
 import com.kostku.domain.repository.TagihanRepository
+import com.kostku.domain.repository.TransactionRunner
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -39,4 +41,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSettingsRepository(impl: SettingsDataStore): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTransactionRunner(impl: RoomTransactionRunner): TransactionRunner
 }

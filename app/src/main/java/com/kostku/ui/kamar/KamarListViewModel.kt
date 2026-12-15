@@ -1,0 +1,95 @@
+package com.kostku.ui.kamar
+
+import com.kostku.domain.model.FilterKamar
+import com.kostku.domain.model.KamarDenganPenghuni
+import com.kostku.domain.model.StatusKamar
+import com.kostku.domain.model.StatusTagihan
+import com.kostku.domain.model.denganPenghuniAktif
+import com.kostku.domain.model.saringKamar
+import com.kostku.domain.repository.KamarRepository
+import com.kostku.domain.repository.PenghuniRepository
+import com.kostku.ui.base.BaseViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import javax.inject.Inject
+
+/** Satu baris di daftar kamar. */
+data class KamarItemUi(
+    val id: Long,
+    val nomorKamar: String,
+    val tarifBulanan: Long,
+    val status: StatusKamar,
+    val namaPenghuni: String?,
+    /** Badge tagihan terburuk (UC-01 A1). Diisi setelah F-04 tersedia; null berarti tidak ditampilkan. */
+    val statusTagihanTerburuk: StatusTagihan? = null,
+)
+
+data class KamarListUiState(
+    val isLoading: Boolean = true,
+    val daftar: List<KamarItemUi> = emptyList(),
+    val filter: FilterKamar = FilterKamar.SEMUA,
+    val kueri: String = "",
+    val jumlahSemua: Int = 0,
+    val jumlahTerisi: Int = 0,
+    val jumlahKosong: Int = 0,
+) {
+    /** Belum ada kamar sama sekali, bukan sekadar hasil filter yang kosong (UC-01 A3). */
+    val belumAdaKamar: Boolean get() = !isLoading && jumlahSemua == 0
+}
+
+/** Daftar kamar aktif dengan filter status dan pencarian (FR-01, US-01). Kamar arsip tidak tampil (UC-01 A2). */
+@HiltViewModel
+class KamarListViewModel @Inject constructor(
+    kamarRepository: KamarRepository,
+    penghuniRepository: PenghuniRepository,
+) : BaseViewModel() {
+
+    private val _filter = MutableStateFlow(FilterKamar.SEMUA)
+    private val _kueri = MutableStateFlow("")
+    private val _uiState = MutableStateFlow(KamarListUiState())
+    val uiState: StateFlow<KamarListUiState> = _uiState.asStateFlow()
+
+    init {
+        launchSafely {
+            combine(
+                kamarRepository.observeKamar(),
+                penghuniRepository.observePenghuniAktif(),
+                _filter,
+                _kueri,
+            ) { kamar, penghuniAktif, filter, kueri ->
+                val semua = kamar.denganPenghuniAktif(penghuniAktif)
+                KamarListUiState(
+                    isLoading = false,
+                    daftar = saringKamar(semua, filter, kueri).map { it.keItemUi() },
+                    filter = filter,
+                    kueri = kueri,
+                    jumlahSemua = semua.size,
+                    jumlahTerisi = semua.count { it.status == StatusKamar.TERISI },
+                    jumlahKosong = semua.count { it.status == StatusKamar.KOSONG },
+                )
+            }.collect { state -> _uiState.value = state }
+        }
+    }
+
+    fun pilihFilter(filter: FilterKamar) {
+        _filter.value = filter
+        _uiState.update { it.copy(filter = filter) }
+    }
+
+    fun ubahKueri(kueri: String) {
+        _kueri.value = kueri
+        _uiState.update { it.copy(kueri = kueri) }
+    }
+
+    private fun KamarDenganPenghuni.keItemUi() = KamarItemUi(
+        id = kamar.id,
+        nomorKamar = kamar.nomorKamar,
+        tarifBulanan = kamar.tarifBulanan,
+        status = status,
+        namaPenghuni = penghuniAktif?.nama,
+    )
+}
