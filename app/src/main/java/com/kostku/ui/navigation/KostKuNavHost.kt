@@ -1,8 +1,12 @@
 package com.kostku.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -10,6 +14,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kostku.R
 import com.kostku.ui.components.PlaceholderScreen
+import com.kostku.ui.kamar.DetailKamarScreen
+import com.kostku.ui.kamar.FormKamarScreen
+import com.kostku.ui.kamar.KamarListScreen
 
 /**
  * Peta semua rute. File bersama: setiap pemilik fitur mengganti PlaceholderScreen miliknya
@@ -28,8 +35,14 @@ fun KostKuNavHost(
         composable(Screen.Beranda.route) {
             PlaceholderScreen(stringResource(R.string.tab_beranda), "Beranda")
         }
-        composable(Screen.Kamar.route) {
-            PlaceholderScreen(stringResource(R.string.tab_kamar), "F-01")
+        composable(Screen.Kamar.route) { entry ->
+            val pesan by entry.pesanMasuk()
+            KamarListScreen(
+                onTambahKamar = { navController.navigate(Screen.FormKamar.buatRute()) },
+                onPilihKamar = { kamarId -> navController.navigate(Screen.DetailKamar.buatRute(kamarId)) },
+                pesanMasuk = pesan,
+                onPesanDitampilkan = { entry.hapusPesanMasuk() },
+            )
         }
         composable(Screen.Tagihan.route) {
             PlaceholderScreen(stringResource(R.string.tab_tagihan), "F-04")
@@ -43,8 +56,16 @@ fun KostKuNavHost(
         composable(
             route = Screen.DetailKamar.route,
             arguments = listOf(navArgument(Screen.DetailKamar.ARG_KAMAR_ID) { type = NavType.LongType }),
-        ) {
-            PlaceholderScreen(stringResource(R.string.judul_detail_kamar), "F-01")
+        ) { entry ->
+            val pesan by entry.pesanMasuk()
+            DetailKamarScreen(
+                onKembali = { navController.popBackStack() },
+                onUbahKamar = { kamarId -> navController.navigate(Screen.FormKamar.buatRute(kamarId)) },
+                onCheckIn = { kamarId -> navController.navigate(Screen.CheckIn.buatRute(kamarId)) },
+                onSelesaiHapus = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
+                pesanMasuk = pesan,
+                onPesanDitampilkan = { entry.hapusPesanMasuk() },
+            )
         }
         composable(
             route = Screen.FormKamar.route,
@@ -55,7 +76,10 @@ fun KostKuNavHost(
                 },
             ),
         ) {
-            PlaceholderScreen(stringResource(R.string.judul_form_kamar), "F-01")
+            FormKamarScreen(
+                onKembali = { navController.popBackStack() },
+                onSelesai = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
+            )
         }
         composable(
             route = Screen.CheckIn.route,
@@ -85,4 +109,21 @@ fun KostKuNavHost(
             PlaceholderScreen(stringResource(R.string.judul_backup), "F-10")
         }
     }
+}
+
+/** Kunci SavedStateHandle untuk pesan yang dibawa saat kembali ke layar sebelumnya. */
+private const val KUNCI_PESAN = "pesan_masuk"
+
+/** Kembali ke layar sebelumnya sambil membawa [pesan] untuk ditampilkan sebagai snackbar di sana. */
+private fun NavHostController.kembaliDenganPesan(pesan: String) {
+    previousBackStackEntry?.savedStateHandle?.set(KUNCI_PESAN, pesan)
+    popBackStack()
+}
+
+@Composable
+private fun NavBackStackEntry.pesanMasuk(): State<String?> =
+    savedStateHandle.getStateFlow<String?>(KUNCI_PESAN, null).collectAsStateWithLifecycle()
+
+private fun NavBackStackEntry.hapusPesanMasuk() {
+    savedStateHandle[KUNCI_PESAN] = null
 }

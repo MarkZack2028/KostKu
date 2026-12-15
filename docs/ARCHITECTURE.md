@@ -30,7 +30,7 @@ com.kostku
 ├─ domain
 │  ├─ model/         Kamar, Penghuni, Tagihan, Pembayaran, StatusKamar, StatusTagihan, ...
 │  ├─ repository/    KamarRepository, PenghuniRepository, TagihanRepository, PembayaranRepository, SettingsRepository
-│  └─ usecase/       HitungStatusTagihan, BuatTagihanOtomatis, AlokasikanPembayaran, ...
+│  └─ usecase/       SimpanKamar, HapusAtauArsipkanKamar (F-01); usulan: HitungStatusTagihan, BuatTagihanOtomatis, AlokasikanPembayaran, ...
 ├─ di/              modul Hilt (database, DAO, DataStore, binding repository)
 ├─ ui
 │  ├─ base/          BaseViewModel
@@ -179,6 +179,70 @@ classDiagram
     class AlokasiPembayaran
     Pembayaran "1" *-- "1..*" AlokasiPembayaran
     AlokasiPembayaran "*" --> "1" Tagihan
+
+    %% F-01 Manajemen kamar
+    class TransactionRunner {
+        <<interface>>
+        +jalankan(block) T
+    }
+    TransactionRunner <|.. RoomTransactionRunner
+    TransactionRunner <|.. FakeTransactionRunner
+    RoomTransactionRunner --> KostDatabase
+
+    class SimpanKamar {
+        +invoke(InputKamar) HasilSimpanKamar
+        +normalisasiNomorKamar(input)$ String
+        +parseTarif(input)$ Long?
+    }
+    class HapusAtauArsipkanKamar {
+        +invoke(kamarId) HasilHapusKamar
+    }
+    class HasilSimpanKamar { <<sealed>> }
+    HasilSimpanKamar <|-- Berhasil
+    HasilSimpanKamar <|-- Gagal
+    class HasilHapusKamar { <<sealed>> }
+    HasilHapusKamar <|-- DitolakAdaPenghuniAktif
+    HasilHapusKamar <|-- Diarsipkan
+    HasilHapusKamar <|-- DihapusPermanen
+    class GalatKamar { <<enumeration>> }
+    class FilterKamar { <<enumeration>> }
+    class KamarDenganPenghuni {
+        +kamar Kamar
+        +penghuniAktif Penghuni?
+        +status StatusKamar
+    }
+    SimpanKamar --> KamarRepository
+    SimpanKamar --> PenghuniRepository
+    SimpanKamar --> TransactionRunner
+    SimpanKamar ..> HasilSimpanKamar
+    HapusAtauArsipkanKamar --> KamarRepository
+    HapusAtauArsipkanKamar --> PenghuniRepository
+    HapusAtauArsipkanKamar --> TransactionRunner
+    HapusAtauArsipkanKamar ..> HasilHapusKamar
+
+    class KamarListViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~KamarListUiState~
+        +pilihFilter(filter)
+        +ubahKueri(kueri)
+    }
+    class DetailKamarViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~DetailKamarUiState~
+        +hapus()
+    }
+    class FormKamarViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~FormKamarUiState~
+        +simpan()
+    }
+    BaseViewModel <|-- KamarListViewModel
+    BaseViewModel <|-- DetailKamarViewModel
+    BaseViewModel <|-- FormKamarViewModel
+    KamarListViewModel ..> KamarDenganPenghuni
+    KamarListViewModel ..> FilterKamar
+    DetailKamarViewModel --> HapusAtauArsipkanKamar
+    FormKamarViewModel --> SimpanKamar
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

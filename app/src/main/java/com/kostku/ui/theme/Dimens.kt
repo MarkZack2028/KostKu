@@ -10,9 +10,15 @@ object Dimens {
     val MarginLayar = 16.dp
     val Jarak = 16.dp
     val JarakKecil = 8.dp
+
+    /** Jarak label ke input, juga padding dalam badge status. */
+    val JarakMini = 4.dp
     val TinggiInput = 46.dp
     val TinggiTombol = 44.dp
     val UkuranTombolKembali = 40.dp
+
+    /** Ruang kosong di akhir daftar agar item terakhir tidak tertutup floating action button. */
+    val RuangBawahFab = 88.dp
 
     /** Ukuran sentuh minimum aksesibilitas Android. */
     val UkuranSentuhMinimum = 48.dp
