@@ -7,7 +7,7 @@
 3. Buka Claude Code di folder proyek dan jalankan prompt standar (bagian 3). Claude Code otomatis membaca `CLAUDE.md`.
 4. Minta rencana dulu dan baca rencananya. Periksa apakah sesuai PRD (user story, FR, BR, skenario yang tercantum untuk fitur itu).
 5. Implementasikan, jalankan di emulator atau perangkat, dan jalankan tes.
-6. Buat dokumentasi fitur dan perbarui `docs/MANDATORY_REQUIREMENTS.md` (lihat Definition of Done).
+6. Buat dokumentasi fitur, lalu jalankan `/laporan-requirement <ID> <nama fitur>` untuk mencatat bukti di `docs/mandatory-requirements/` (lihat Definition of Done).
 7. Commit, push, lalu buat pull request ke `main`. Minta minimal satu anggota lain mereview.
 8. Setelah di-merge, ubah status fitur menjadi `Selesai` dan isi kolom Dokumentasi.
 
@@ -20,7 +20,7 @@ Fitur dianggap selesai jika semua poin berikut terpenuhi:
 - [ ] Ada minimal satu unit test atau Compose UI test untuk logika fitur, dan tes lulus.
 - [ ] Tidak ada `!!`; `MutableStateFlow` bersifat `private`; validasi input ada sebelum data disimpan (NFR-05).
 - [ ] `docs/features/F-XX-nama.md` dibuat dari template, berisi nama kelas dan file yang sebenarnya.
-- [ ] `docs/MANDATORY_REQUIREMENTS.md`: kolom "Bukti aktual" untuk baris yang disentuh fitur ini terisi dan ✓ dicentang.
+- [ ] Bukti requirement dicatat di `docs/mandatory-requirements/` dengan menjalankan `/laporan-requirement <ID> <nama fitur>` setelah build dan test lulus. `docs/MANDATORY_REQUIREMENTS.md` hanya berisi syarat dan tidak diisi jawaban (keputusan T-03).
 - [ ] Class diagram di `docs/ARCHITECTURE.md` diperbarui jika ada kelas baru.
 - [ ] Pull request direview oleh minimal satu anggota lain.
 
@@ -40,8 +40,9 @@ Saya mengerjakan fitur F-XX (nama fitur) untuk proyek KostKu.
 4. Setelah selesai, WAJIB langsung:
    a. buat docs/features/F-XX-nama-fitur.md dari docs/features/_TEMPLATE.md
       dengan nama kelas, file, dan fungsi yang sebenarnya;
-   b. isi kolom "Bukti aktual" dan centang ✓ di docs/MANDATORY_REQUIREMENTS.md
-      untuk setiap baris Tabel 3 dan Tabel 4 yang disentuh fitur ini;
+   b. ingatkan saya menjalankan /laporan-requirement F-XX (nama fitur)
+      setelah build dan test lulus, agar bukti Tabel 3 dan Tabel 4
+      tercatat di docs/mandatory-requirements/;
    c. perbarui class diagram di docs/ARCHITECTURE.md bila ada kelas baru.
 5. Di akhir, ringkas apa yang dibuat dan baris mandatory mana yang kini terpenuhi.
 ```
@@ -52,4 +53,4 @@ Saya mengerjakan fitur F-XX (nama fitur) untuk proyek KostKu.
 - **Commit**: `feat(F-03): ...`, `fix(F-04): ...`, `docs(F-03): ...`, `test(F-04): ...`.
 - **File bersama** (`KostDatabase`, `KostKuNavHost`, `Screen`, tema, interface repository): ubah seminimal mungkin dan beri tahu anggota lain di grup. Jika interface repository perlu diubah, kabari dulu karena itu mempengaruhi semua fitur.
 - **Konflik merge**: tarik `main` secara berkala (`git pull origin main`) ke branch fitur Anda.
-- **Nama kelas** stabil. Jika harus berganti, perbarui `docs/MANDATORY_REQUIREMENTS.md` dan class diagram pada saat yang sama.
+- **Nama kelas** stabil. Jika harus berganti, perbarui `docs/mandatory-requirements/` dan class diagram pada saat yang sama.

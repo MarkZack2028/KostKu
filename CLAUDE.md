@@ -5,7 +5,7 @@ Aplikasi Android untuk pemilik kos kecil (10–30 kamar): mencatat kamar, penghu
 ## Baca dulu sebelum mengerjakan apa pun
 
 1. `docs/PRD_KostKu.pdf`: sumber kebenaran untuk fitur, aturan bisnis (BR), kebutuhan fungsional (FR), dan ERD.
-2. `docs/MANDATORY_REQUIREMENTS.md`: syarat penilaian (OOP dan Coverage Checklist). Setiap baris harus punya bukti berupa nama kelas atau file yang nyata.
+2. `docs/MANDATORY_REQUIREMENTS.md`: syarat penilaian (OOP dan Coverage Checklist). Buktinya, berupa nama kelas atau file yang nyata, dicatat di `docs/mandatory-requirements/`.
 3. `docs/ARCHITECTURE.md`: struktur paket, lapisan, dan rencana OOP.
 4. `docs/FEATURE_ASSIGNMENT.md`: daftar fitur dan siapa pemiliknya.
 5. `docs/WORKFLOW.md`: alur kerja git dan Definition of Done.
@@ -43,7 +43,7 @@ Dokumen acuan lain: `docs/DECISIONS.md` (keputusan tim).
 - `requireNotNull` selalu diberi pesan.
 - Dilarang menulis warna hex atau ukuran langsung di layar. Pakai token dari `ui/theme`.
 - Teks UI memakai bahasa Indonesia. Nama entitas domain mengikuti PRD (`Kamar`, `Penghuni`, `Tagihan`, `Pembayaran`). Nama teknis memakai bahasa Inggris (`Repository`, `ViewModel`, `UiState`).
-- Nama kelas dan file harus stabil. Nama yang sama dipakai di kode, di `docs/MANDATORY_REQUIREMENTS.md`, dan di Class Diagram laporan (Section 7.6). Jangan ganti nama tanpa memperbarui dokumen.
+- Nama kelas dan file harus stabil. Nama yang sama dipakai di kode, di `docs/mandatory-requirements/`, dan di Class Diagram laporan (Section 7.6). Jangan ganti nama tanpa memperbarui dokumen.
 
 ## Definition of Done: berlaku untuk SETIAP fitur
 
@@ -52,10 +52,10 @@ Sebuah fitur belum selesai sebelum semua poin ini terpenuhi:
 1. Kode berjalan dan lolos build. Ada minimal satu unit test atau Compose UI test untuk logika fitur itu.
 2. Aturan bisnis dan skenario PRD yang direferensikan fitur itu terpenuhi (lihat tabel di `docs/FEATURE_ASSIGNMENT.md`).
 3. **Dokumentasi fitur dibuat** di `docs/features/F-XX-nama-fitur.md` memakai `docs/features/_TEMPLATE.md`. Dokumentasi harus mencantumkan nama kelas, file, dan fungsi yang sebenarnya, bukan rencana.
-4. **`docs/MANDATORY_REQUIREMENTS.md` diperbarui**: kolom "Bukti aktual" untuk Tabel 3 (OOP) dan Tabel 4 (Coverage) yang disentuh fitur itu diisi dengan nama kelas, file, atau fungsi nyata, dan ✓ dicentang.
+4. **Bukti requirement dicatat di `docs/mandatory-requirements/`** lewat `/laporan-requirement <ID> <nama fitur>`: laporan fitur di `fitur/` dan rekap Table 3 dan Table 4 di `README.md`, berisi nama kelas, file, atau fungsi nyata. `docs/MANDATORY_REQUIREMENTS.md` hanya berisi syarat dan tidak diisi jawaban (keputusan T-03).
 5. Class diagram di `docs/ARCHITECTURE.md` diperbarui kalau ada kelas baru.
 
-Setelah selesai mengimplementasikan sebuah fitur, Claude wajib langsung membuat dokumen pada poin 3 dan 4 tanpa menunggu diminta, lalu merangkum hasilnya.
+Setelah selesai mengimplementasikan sebuah fitur, Claude wajib langsung membuat dokumen pada poin 3 tanpa menunggu diminta, merangkum hasilnya, lalu mengingatkan pengguna menjalankan `/laporan-requirement` untuk poin 4 (skill ini hanya bisa dijalankan manual).
 
 Setelah build dan test lulus, jalankan `/laporan-requirement <ID> <nama fitur>`. Hasilnya hanya ditulis di `docs/mandatory-requirements/`.
 
