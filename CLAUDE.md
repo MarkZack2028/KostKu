@@ -12,7 +12,19 @@ Aplikasi Android untuk pemilik kos kecil (10–30 kamar): mencatat kamar, penghu
 
 Kerjakan hanya fitur milik anggota yang sedang memakai sesi ini. Kalau tidak jelas fiturnya yang mana, tanyakan dulu.
 
-## Stack
+Dokumen acuan lain: `docs/DECISIONS.md` (keputusan tim).
+
+## Commands
+
+- Build: `./gradlew assembleDebug`
+- Semua unit test: `./gradlew testDebugUnitTest`
+- Satu test: `./gradlew testDebugUnitTest --tests "*NamaTest"`
+
+## Stack (jangan diganti tanpa bertanya)
+
+- MVVM + Repository, Hilt untuk dependency injection, Room dengan KSP
+- Tanpa Firebase dan tanpa Retrofit
+- Jangan ubah versi AGP, Kotlin, atau Compose BOM tanpa bertanya
 
 - Kotlin, Jetpack Compose, Material 3
 - Arsitektur MVVM dengan UI State, `StateFlow`, dan alur data satu arah
@@ -28,7 +40,10 @@ Kerjakan hanya fitur milik anggota yang sedang memakai sesi ini. Kalau tidak jel
 - **Visibility**: `MutableStateFlow` selalu `private`, diekspos sebagai `StateFlow` read-only. Detail implementasi dibuat `private` atau `internal`.
 - **Null safety**: pakai `?.`, `?:`, `let`, `requireNotNull` di titik yang bermakna. Jangan memakai `!!`.
 - Logika bisnis (hitung status tagihan, alokasi pembayaran, format nomor HP) ada di lapisan `domain`, bukan di Composable. Logika ini harus bisa dites tanpa Android.
-- Status tagihan tidak disimpan di database. Status dihitung dari nominal, total pembayaran, dan tanggal jatuh tempo (BR-07).
+- Status tagihan tidak disimpan di database. Status dihitung dari nominal, total pembayaran, dan tanggal jatuh tempo (BR-07). Status kamar juga dihitung, tidak disimpan.
+- Uang memakai `Long` (rupiah), tanggal memakai `LocalDate`.
+- `requireNotNull` selalu diberi pesan.
+- Dilarang menulis warna hex atau ukuran langsung di layar. Pakai token dari `ui/theme`.
 - Teks UI memakai bahasa Indonesia. Nama entitas domain mengikuti PRD (`Kamar`, `Penghuni`, `Tagihan`, `Pembayaran`). Nama teknis memakai bahasa Inggris (`Repository`, `ViewModel`, `UiState`).
 - Nama kelas dan file harus stabil. Nama yang sama dipakai di kode, di `docs/MANDATORY_REQUIREMENTS.md`, dan di Class Diagram laporan (Section 7.6). Jangan ganti nama tanpa memperbarui dokumen.
 
@@ -43,6 +58,8 @@ Sebuah fitur belum selesai sebelum semua poin ini terpenuhi:
 5. Class diagram di `docs/ARCHITECTURE.md` diperbarui kalau ada kelas baru.
 
 Setelah selesai mengimplementasikan sebuah fitur, Claude wajib langsung membuat dokumen pada poin 3 dan 4 tanpa menunggu diminta, lalu merangkum hasilnya.
+
+Setelah build dan test lulus, jalankan `/laporan-requirement <ID> <nama fitur>`. Hasilnya hanya ditulis di `docs/mandatory-requirements/`.
 
 ## Alur git
 
