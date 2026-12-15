@@ -22,17 +22,15 @@ Dokumen acuan lain: `docs/DECISIONS.md` (keputusan tim).
 
 ## Stack (jangan diganti tanpa bertanya)
 
-- MVVM + Repository, Hilt untuk dependency injection, Room dengan KSP
-- Tanpa Firebase dan tanpa Retrofit
-- Jangan ubah versi AGP, Kotlin, atau Compose BOM tanpa bertanya
-
 - Kotlin, Jetpack Compose, Material 3
-- Arsitektur MVVM dengan UI State, `StateFlow`, dan alur data satu arah
+- Arsitektur MVVM + Repository dengan UI State, `StateFlow`, dan alur data satu arah
+- Hilt untuk dependency injection
 - Navigation Compose
-- Room (data utama), DataStore Preferences (pengaturan)
+- Room dengan KSP (data utama), DataStore Preferences (pengaturan)
 - Coroutines dan Flow
 - WorkManager dan Notification (pengingat, pembuatan tagihan otomatis)
-- Tidak ada REST API atau Retrofit: PRD mewajibkan offline penuh (lihat `docs/MANDATORY_REQUIREMENTS.md`, baris REST API)
+- Offline penuh: tanpa Firebase, REST API, atau Retrofit (lihat `docs/MANDATORY_REQUIREMENTS.md`, baris REST API)
+- Jangan ubah versi AGP, Kotlin, atau Compose BOM tanpa bertanya
 
 ## Aturan kode (diperiksa langsung oleh penilai)
 
