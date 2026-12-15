@@ -42,7 +42,7 @@ com.kostku
 └─ util/             Extensions, PhoneNumberFormatter, DateUtils
 ```
 
-Repositori fake untuk tes dan preview berada di `src/test` atau paket `data/fake`.
+Repositori fake untuk tes dan preview berada di paket `data/fake` (`FakeKamarRepository`, `FakePenghuniRepository`, `FakeTagihanRepository`, `FakePembayaranRepository`, `FakeSettingsRepository`). Rute tab utama ada di `ui/navigation/TabUtama.kt`, dan kerangka aplikasi di `ui/KostKuRoot.kt`.
 
 ## 3. Rencana OOP (untuk Tabel 3)
 
@@ -53,7 +53,7 @@ Repositori fake untuk tes dan preview berada di `src/test` atau paket `data/fake
 | Implementasi #2 | `FakeKamarRepository`: in-memory, dipakai unit test dan preview |
 | Sealed hierarchy | `Screen` (rute navigasi), `UiEvent` |
 | Pewarisan | `BaseViewModel` (abstract) diturunkan oleh `KamarListViewModel`, `PenghuniViewModel`, dst. Alasan: penanganan error coroutine dan kanal event satu pintu, supaya tidak diulang di tiap ViewModel |
-| Enkapsulasi | `_uiState` private dan `uiState` publik read-only; DAO dan mapper `internal` |
+| Enkapsulasi | `_uiState` dan `_events` private, `uiState` dan `events` publik read-only; mapper entity ↔ domain `internal` (`data/local/Mappers.kt`); `Keys` DataStore `private` |
 | Null safety | `Penghuni.tanggalKeluar` (null = aktif), `Pembayaran.fotoPath`, `Tagihan.terakhirDiingatkan` ditangani dengan `?.`, `?:`, `let` |
 
 ## 4. Model data (ringkasan dari ERD PRD)
@@ -104,26 +104,75 @@ PRD belum menjawab hal-hal berikut. Putuskan bersama sebelum fitur terkait diker
 classDiagram
     class KamarRepository {
         <<interface>>
-        +observeKamar() Flow
-        +tambah(kamar)
+        +observeKamar(termasukArsip) Flow
+        +observeKamarById(id) Flow
+        +isNomorKamarDipakai(nomorKamar) Boolean
+        +tambah(kamar) Long
         +ubah(kamar)
-        +hapusAtauArsip(id)
+        +arsipkan(id)
+        +hapusPermanen(id)
     }
     class KamarRepositoryImpl
     class FakeKamarRepository
     KamarRepository <|.. KamarRepositoryImpl
     KamarRepository <|.. FakeKamarRepository
+    KamarRepositoryImpl --> KamarDao
+
+    class PenghuniRepository { <<interface>> }
+    class TagihanRepository {
+        <<interface>>
+        +tambahJikaBelumAda(tagihan) Long?
+    }
+    class PembayaranRepository {
+        <<interface>>
+        +simpan(pembayaran, alokasi) Long
+    }
+    class SettingsRepository {
+        <<interface>>
+        +pengaturan Flow
+        +perbarui(transform)
+    }
+    PenghuniRepository <|.. PenghuniRepositoryImpl
+    PenghuniRepository <|.. FakePenghuniRepository
+    TagihanRepository <|.. TagihanRepositoryImpl
+    TagihanRepository <|.. FakeTagihanRepository
+    PembayaranRepository <|.. PembayaranRepositoryImpl
+    PembayaranRepository <|.. FakePembayaranRepository
+    SettingsRepository <|.. SettingsDataStore
+    SettingsRepository <|.. FakeSettingsRepository
+
+    class KostDatabase {
+        <<abstract>>
+        +kamarDao() KamarDao
+        +penghuniDao() PenghuniDao
+        +tagihanDao() TagihanDao
+        +pembayaranDao() PembayaranDao
+        +alokasiPembayaranDao() AlokasiPembayaranDao
+    }
+    RoomDatabase <|-- KostDatabase
 
     class BaseViewModel {
         <<abstract>>
-        #launchSafely(block)
-        +events: Flow
+        -_events Channel
+        +events Flow~UiEvent~
+        #launchSafely(onError, block) Job
+        #kirimEvent(event)
     }
-    class KamarListViewModel
-    class PenghuniViewModel
-    BaseViewModel <|-- KamarListViewModel
-    BaseViewModel <|-- PenghuniViewModel
-    KamarListViewModel --> KamarRepository
+    ViewModel <|-- BaseViewModel
+    class UiEvent { <<sealed>> }
+    UiEvent <|-- TampilkanPesan
+    UiEvent <|-- Navigasi
+    UiEvent <|-- Kembali
+    BaseViewModel --> UiEvent
+
+    class Screen { <<sealed>> +route String }
+    Screen <|-- Beranda
+    Screen <|-- Kamar
+    Screen <|-- Tagihan
+    Screen <|-- Rekap
+    Screen <|-- Pengaturan
+    class TabUtama { <<enumeration>> }
+    TabUtama --> Screen
 
     class Tagihan
     class Pembayaran
@@ -131,5 +180,7 @@ classDiagram
     Pembayaran "1" *-- "1..*" AlokasiPembayaran
     AlokasiPembayaran "*" --> "1" Tagihan
 ```
+
+Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.
 
 Tambahkan kelas baru ke diagram ini setiap kali sebuah fitur selesai.

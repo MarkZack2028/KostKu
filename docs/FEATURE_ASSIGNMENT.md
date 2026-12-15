@@ -49,6 +49,44 @@ Usulan ini mengelompokkan fitur yang saling terkait agar mengurangi konflik. Tim
 
 Paket E memegang fondasi karena fitur lain bergantung padanya, jadi pekerjaannya harus selesai paling awal. Paket A dan B berat, sehingga sebaiknya diberikan ke anggota yang sudah paling nyaman dengan Room dan Compose.
 
+### Pembagian yang disepakati
+
+Tim memakai pembagian berikut sebagai pengganti usulan paket di atas. Fondasi (M0) dikerjakan oleh Niko Aditya Alansyah.
+
+| Anggota | Fitur |
+|---|---|
+| Niko Aditya Alansyah | F-01, F-02, F-12 |
+| Dzakki Naufal Hanif | F-03, F-04, F-11 |
+| Anjalin Aida Faza | F-05, F-10 |
+| Annisa Ramadhani | F-06, F-09 |
+| Aulia Fakhirah Hendraini | F-07, F-08 |
+
+### Ketergantungan antaranggota dan urutan kerja
+
+Semua anggota bisa mulai paralel setelah fondasi di-merge, karena interface repository dan fake repository sudah tersedia. Fitur yang bergantung pada fitur milik anggota lain memakai fake atau interface dulu, lalu disambungkan setelah fitur asalnya di-merge.
+
+| Fitur | Pemilik | Bergantung pada fitur anggota lain | Yang perlu disepakati lebih dulu |
+|---|---|---|---|
+| F-01 | Niko | F-04 (Dzakki) | Cara F-01 mengambil status tagihan terburuk per kamar untuk badge |
+| F-02 | Niko | F-11 (Dzakki), F-08 (Aulia) | Fungsi pembuatan tagihan pertama saat check-in; kunci pengaturan yang dibaca saat check-in |
+| F-03 | Dzakki | (fitur sendiri: F-11, F-04) | |
+| F-05 | Anjalin | F-04 (Dzakki), F-08 (Aulia) | Fungsi daftar tagihan jatuh tempo; kunci pengaturan jam dan hari pengingat |
+| F-06 | Annisa | F-03 (Dzakki) | Tempat menyimpan path foto pada `Pembayaran` |
+| F-07 | Aulia | F-03 (Dzakki) | Query total pembayaran per bulan |
+| F-09 | Annisa | F-07 (Aulia) | Bentuk data rekap yang diekspor |
+| F-10 | Anjalin | Semua entitas data | Tidak ada, cukup memakai `KostDatabase` dari fondasi |
+| F-12 | Niko | F-04 (Dzakki) | Fungsi daftar tagihan yang belum lunas |
+
+Urutan yang disarankan agar tidak saling menunggu:
+
+1. **Dzakki** mendahulukan F-04 dan F-11, karena dipakai oleh F-01, F-02, F-05, dan F-12.
+2. **Aulia** mendahulukan F-08, karena dipakai oleh F-02 dan F-05. F-07 menyusul setelah F-03.
+3. **Niko** mengerjakan F-01, lalu F-02, lalu F-12.
+4. **Anjalin** bisa langsung mengerjakan F-10, lalu F-05.
+5. **Annisa** mengerjakan F-06 setelah F-03 siap, lalu F-09 setelah F-07 siap. Sambil menunggu, bagian UI dan izin kamera di F-06 bisa dikerjakan lebih dulu.
+
+Jika sebuah fitur perlu mengubah interface repository atau `KostDatabase`, kabari anggota lain lebih dulu (lihat `docs/WORKFLOW.md`, bagian 4).
+
 ## 4. Tugas bersama (bukan milik satu orang)
 
 Topik ini tidak ada pemilik tunggal, tetapi nilainya terhitung untuk seluruh tim:
@@ -64,16 +102,16 @@ Isi nama dan perbarui status. Status: `Belum` → `Dikerjakan` → `Selesai` (se
 
 | Fitur | Pemilik | Branch | Status | Dokumentasi |
 |---|---|---|---|---|
-| Fondasi (M0) | | `feature/M0-fondasi` | Belum | |
-| F-01 | | `feature/F-01-kamar` | Belum | |
-| F-02 | | `feature/F-02-penghuni` | Belum | |
-| F-03 | | `feature/F-03-pembayaran` | Belum | |
-| F-04 | | `feature/F-04-tunggakan` | Belum | |
-| F-05 | | `feature/F-05-pengingat` | Belum | |
-| F-06 | | `feature/F-06-foto-bukti` | Belum | |
-| F-07 | | `feature/F-07-rekap` | Belum | |
-| F-08 | | `feature/F-08-pengaturan` | Belum | |
-| F-09 | | `feature/F-09-ekspor-csv` | Belum | |
-| F-10 | | `feature/F-10-backup-restore` | Belum | |
-| F-11 | | `feature/F-11-tagihan-otomatis` | Belum | |
-| F-12 | | `feature/F-12-whatsapp` | Belum | |
+| Fondasi (M0) | Niko Aditya Alansyah | `feature/M0-fondasi` | Selesai | [M0-fondasi.md](features/M0-fondasi.md) |
+| F-01 | Niko Aditya Alansyah | `feature/F-01-kamar` | Belum | |
+| F-02 | Niko Aditya Alansyah | `feature/F-02-penghuni` | Belum | |
+| F-03 | Dzakki Naufal Hanif | `feature/F-03-pembayaran` | Belum | |
+| F-04 | Dzakki Naufal Hanif | `feature/F-04-tunggakan` | Belum | |
+| F-05 | Anjalin Aida Faza | `feature/F-05-pengingat` | Belum | |
+| F-06 | Annisa Ramadhani | `feature/F-06-foto-bukti` | Belum | |
+| F-07 | Aulia Fakhirah Hendraini | `feature/F-07-rekap` | Belum | |
+| F-08 | Aulia Fakhirah Hendraini | `feature/F-08-pengaturan` | Belum | |
+| F-09 | Annisa Ramadhani | `feature/F-09-ekspor-csv` | Belum | |
+| F-10 | Anjalin Aida Faza | `feature/F-10-backup-restore` | Belum | |
+| F-11 | Dzakki Naufal Hanif | `feature/F-11-tagihan-otomatis` | Belum | |
+| F-12 | Niko Aditya Alansyah | `feature/F-12-whatsapp` | Belum | |

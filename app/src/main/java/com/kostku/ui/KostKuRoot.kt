@@ -1,0 +1,61 @@
+package com.kostku.ui
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.kostku.ui.navigation.KostKuNavHost
+import com.kostku.ui.navigation.TabUtama
+
+/** Kerangka aplikasi: Scaffold dengan bottom navigation yang hanya tampil di tab utama. */
+@Composable
+fun KostKuRoot(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destinasi = backStackEntry?.destination
+    val tampilkanBottomBar = destinasi?.route in TabUtama.semuaRute
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        bottomBar = {
+            if (tampilkanBottomBar) {
+                NavigationBar {
+                    TabUtama.entries.forEach { tab ->
+                        val terpilih = destinasi?.hierarchy?.any { it.route == tab.screen.route } == true
+                        NavigationBarItem(
+                            selected = terpilih,
+                            onClick = {
+                                navController.navigate(tab.screen.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(tab.ikon, contentDescription = null) },
+                            label = { Text(stringResource(tab.labelRes)) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        KostKuNavHost(
+            navController = navController,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+        )
+    }
+}
