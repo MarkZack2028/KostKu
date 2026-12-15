@@ -19,7 +19,7 @@ Pemilik kos bisa melihat semua kamar aktif beserta tarif, penghuni, dan status K
 | User story | US-01, US-02, US-03 |
 | Kebutuhan fungsional | FR-01, FR-02, FR-03, FR-04, FR-05, FR-08 |
 | Aturan bisnis | BR-01, BR-12 (juga NFR-05) |
-| Skenario yang sudah diuji | SC-01 (unit test), SC-10 (unit test; uji manual menunggu F-02) |
+| Skenario yang sudah diuji | SC-01 (unit test dan manual), SC-10 (unit test; manual hanya cabang hapus permanen, cabang tolak dan arsip menunggu F-02) |
 | Use case | UC-01, UC-02, UC-03, UC-04 |
 | Keputusan tim | Q-12 (tarif baru ikut ke penghuni aktif), D-05 (pencarian kamar) |
 
@@ -125,15 +125,15 @@ Pesan antarlayar dikirim lewat `SavedStateHandle` milik layar sebelumnya (`kemba
 | `KamarListViewModelTest` (4 tes) | `app/src/test/java/com/kostku/ui/kamar/KamarListViewModelTest.kt` | Kamar arsip tidak tampil, jumlah per filter, filter + pencarian, kamar baru langsung KOSONG, state daftar kosong |
 | `ExtensionsTest` (2 tes) | `app/src/test/java/com/kostku/util/ExtensionsTest.kt` | `formatRupiah()`, `formatTanggal()` |
 
-**Manual**
+**Manual** (dijalankan di ponsel Android oleh Niko, 15 Desember 2026)
 
 | Skenario | Langkah | Hasil yang diharapkan | Lulus? |
 |---|---|---|---|
-| SC-01 | Tab Kamar → Tambah Kamar → isi 01 sampai 20, tarif 800000. Lalu tambah 05 sekali lagi | 20 kamar tampil dengan badge KOSONG; 05 kedua ditolak dengan pesan "Nomor kamar sudah dipakai." | ☐ |
-| SC-01 (turunan) | Simpan dengan nomor atau tarif kosong | Pesan galat di bawah kolom, tidak ada kamar baru | ☐ |
-| FR-03 | Buka Kamar 03 → ikon Ubah → ganti tarif menjadi 850000 → Simpan | Detail menampilkan Rp850.000 / bulan dan snackbar "Kamar 03 diperbarui" | ☐ |
-| SC-10 (tanpa riwayat) | Buka kamar tanpa penghuni → Hapus atau Arsipkan Kamar → Hapus | Kembali ke daftar, kamar hilang, snackbar "Kamar .. dihapus." | ☐ |
-| SC-10 (berpenghuni dan arsip) | Butuh check-in dan check-out dari F-02 | Kamar berpenghuni ditolak; kamar yang pernah dihuni diarsipkan | ☐ (menunggu F-02) |
+| SC-01 | Tab Kamar → Tambah Kamar → isi 01 sampai 20, tarif 800000. Lalu tambah 05 sekali lagi | 20 kamar tampil dengan badge KOSONG; 05 kedua ditolak dengan pesan "Nomor kamar sudah dipakai." | ☑ |
+| SC-01 (turunan) | Simpan dengan nomor atau tarif kosong | Pesan galat di bawah kolom, tidak ada kamar baru | ☑ |
+| FR-03 | Buka Kamar 03 → ikon Ubah → ganti tarif menjadi 850000 → Simpan | Detail menampilkan Rp850.000 / bulan dan snackbar "Kamar 03 diperbarui" | ☑ |
+| SC-10 (tanpa riwayat) | Buka kamar tanpa penghuni → Hapus atau Arsipkan Kamar → Hapus | Kembali ke daftar, kamar hilang, snackbar "Kamar .. dihapus." | ☑ |
+| SC-10 (berpenghuni dan arsip) | Butuh check-in dan check-out dari F-02 | Kamar berpenghuni ditolak; kamar yang pernah dihuni diarsipkan | Belum bisa diuji: check-in (F-02) belum ada. Logikanya lulus di `HapusAtauArsipkanKamarTest` |
 
 ## 9. Tangkapan layar
 
