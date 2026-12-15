@@ -1,0 +1,357 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "3d8d71588d7c5cc97c2bd8b72dece08b",
+    "entities": [
+      {
+        "tableName": "kamar",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nomorKamar` TEXT NOT NULL, `tarifBulanan` INTEGER NOT NULL, `catatan` TEXT, `isArsip` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nomorKamar",
+            "columnName": "nomorKamar",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tarifBulanan",
+            "columnName": "tarifBulanan",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "catatan",
+            "columnName": "catatan",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isArsip",
+            "columnName": "isArsip",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_kamar_nomorKamar",
+            "unique": true,
+            "columnNames": [
+              "nomorKamar"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_kamar_nomorKamar` ON `${TABLE_NAME}` (`nomorKamar`)"
+          }
+        ]
+      },
+      {
+        "tableName": "penghuni",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `kamarId` INTEGER NOT NULL, `nama` TEXT NOT NULL, `noHp` TEXT NOT NULL, `tanggalMasuk` TEXT NOT NULL, `tanggalKeluar` TEXT, `tarifSewa` INTEGER NOT NULL, `tanggalJatuhTempo` INTEGER NOT NULL, FOREIGN KEY(`kamarId`) REFERENCES `kamar`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kamarId",
+            "columnName": "kamarId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "noHp",
+            "columnName": "noHp",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalMasuk",
+            "columnName": "tanggalMasuk",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalKeluar",
+            "columnName": "tanggalKeluar",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "tarifSewa",
+            "columnName": "tarifSewa",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalJatuhTempo",
+            "columnName": "tanggalJatuhTempo",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_penghuni_kamarId",
+            "unique": false,
+            "columnNames": [
+              "kamarId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_penghuni_kamarId` ON `${TABLE_NAME}` (`kamarId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "kamar",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "kamarId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "tagihan",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `penghuniId` INTEGER NOT NULL, `periode` TEXT NOT NULL, `nominal` INTEGER NOT NULL, `tanggalJatuhTempo` TEXT NOT NULL, `terakhirDiingatkan` TEXT, FOREIGN KEY(`penghuniId`) REFERENCES `penghuni`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "penghuniId",
+            "columnName": "penghuniId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "periode",
+            "columnName": "periode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nominal",
+            "columnName": "nominal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalJatuhTempo",
+            "columnName": "tanggalJatuhTempo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "terakhirDiingatkan",
+            "columnName": "terakhirDiingatkan",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tagihan_penghuniId_periode",
+            "unique": true,
+            "columnNames": [
+              "penghuniId",
+              "periode"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_tagihan_penghuniId_periode` ON `${TABLE_NAME}` (`penghuniId`, `periode`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "penghuni",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "penghuniId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "pembayaran",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tanggalBayar` TEXT NOT NULL, `nominal` INTEGER NOT NULL, `metode` TEXT NOT NULL, `fotoPath` TEXT, `catatan` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tanggalBayar",
+            "columnName": "tanggalBayar",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nominal",
+            "columnName": "nominal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "metode",
+            "columnName": "metode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotoPath",
+            "columnName": "fotoPath",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "catatan",
+            "columnName": "catatan",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_pembayaran_tanggalBayar",
+            "unique": false,
+            "columnNames": [
+              "tanggalBayar"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_pembayaran_tanggalBayar` ON `${TABLE_NAME}` (`tanggalBayar`)"
+          }
+        ]
+      },
+      {
+        "tableName": "alokasi_pembayaran",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `pembayaranId` INTEGER NOT NULL, `tagihanId` INTEGER NOT NULL, `nominal` INTEGER NOT NULL, FOREIGN KEY(`pembayaranId`) REFERENCES `pembayaran`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`tagihanId`) REFERENCES `tagihan`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pembayaranId",
+            "columnName": "pembayaranId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tagihanId",
+            "columnName": "tagihanId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nominal",
+            "columnName": "nominal",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_alokasi_pembayaran_pembayaranId",
+            "unique": false,
+            "columnNames": [
+              "pembayaranId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_alokasi_pembayaran_pembayaranId` ON `${TABLE_NAME}` (`pembayaranId`)"
+          },
+          {
+            "name": "index_alokasi_pembayaran_tagihanId",
+            "unique": false,
+            "columnNames": [
+              "tagihanId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_alokasi_pembayaran_tagihanId` ON `${TABLE_NAME}` (`tagihanId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "pembayaran",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "pembayaranId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "tagihan",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tagihanId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3d8d71588d7c5cc97c2bd8b72dece08b')"
+    ]
+  }
+}

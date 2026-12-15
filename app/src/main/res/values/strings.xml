@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">KostKu</string>
+
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_kamar">Kamar</string>
+    <string name="tab_tagihan">Tagihan</string>
+    <string name="tab_laporan">Laporan</string>
+    <string name="tab_pengaturan">Pengaturan</string>
+
+    <string name="judul_laporan">Laporan Pemasukan</string>
+    <string name="judul_detail_kamar">Detail Kamar</string>
+    <string name="judul_form_kamar">Form Kamar</string>
+    <string name="judul_check_in">Check-in Penghuni</string>
+    <string name="judul_detail_penghuni">Detail Penghuni</string>
+    <string name="judul_catat_pembayaran">Catat Pembayaran</string>
+    <string name="judul_detail_pembayaran">Detail Pembayaran</string>
+    <string name="judul_backup">Backup dan Restore</string>
+
+    <string name="placeholder_layar">Layar %1$s belum dibuat (%2$s).</string>
 </resources>

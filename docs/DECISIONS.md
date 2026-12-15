@@ -54,7 +54,7 @@ Keputusan ini memengaruhi skema Room, enum, dan struktur proyek. Kalau diubah se
 | Token warna, font, radius | Baca dari Figma Dev Mode, lalu isi `DESIGN.md` §2. Sebelum itu tersedia, pakai tema Material 3 bawaan | _(nama belum diisi)_ |
 | Section Backup (Figma 62:14890) | Baca isinya dan catat di `DESIGN.md` | _(nama belum diisi)_ |
 | Papan klaim | Isi pemilik F-01 sampai F-12 di `FEATURE_ASSIGNMENT.md` | _(nama belum diisi)_; dibuka setelah Milestone 0 di-merge |
-| Milestone 0 | Tunjuk satu orang untuk mengerjakan fondasi di branch `feature/M0-fondasi` | _(nama belum diisi)_ |
+| Milestone 0 | Tunjuk satu orang untuk mengerjakan fondasi di branch `feature/M0-fondasi` | Niko Aditya Alansyah |
 
 ## 4. Log keputusan
 
