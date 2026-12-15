@@ -12,24 +12,26 @@ UI (Compose)  ->  ViewModel (UiState + StateFlow)  ->  Domain (model, use case, 
 - **ViewModel**: menyimpan `private val _uiState = MutableStateFlow(...)` dan mengekspos `val uiState: StateFlow<...>`. Semua ViewModel turunan `BaseViewModel`.
 - **Domain**: model murni Kotlin, enum, use case, dan interface repository. Tidak bergantung pada Android.
 - **Data**: entity Room, DAO, `KostDatabase`, implementasi repository, `SettingsDataStore`.
+- **Dependency injection (keputusan T-02)**: Hilt. Kelas `Application` diberi `@HiltAndroidApp`, ViewModel memakai `@HiltViewModel`, dan worker memakai `@HiltWorker` dari `hilt-work`. Modul Hilt menyediakan `KostDatabase`, DAO, DataStore, dan binding setiap interface repository ke implementasinya.
 
 ## 2. Struktur paket (usulan)
 
-Nama paket induk menyesuaikan saat proyek Android dibuat (di sini ditulis `com.kostku`).
+Nama paket induk: `com.kostku` (keputusan T-01). Namespace dan `applicationId` di proyek saat ini masih `com.example.kostku` dan diganti di awal Milestone 0, sebelum ada kode lain.
 
 ```
 com.kostku
 ├─ data
 │  ├─ local
 │  │  ├─ KostDatabase.kt
-│  │  ├─ entity/     KamarEntity, PenghuniEntity, TagihanEntity, PembayaranEntity
-│  │  └─ dao/        KamarDao, PenghuniDao, TagihanDao, PembayaranDao
+│  │  ├─ entity/     KamarEntity, PenghuniEntity, TagihanEntity, PembayaranEntity, AlokasiPembayaranEntity
+│  │  └─ dao/        KamarDao, PenghuniDao, TagihanDao, PembayaranDao, AlokasiPembayaranDao
 │  ├─ preferences/   SettingsDataStore
 │  └─ repository/    KamarRepositoryImpl, PenghuniRepositoryImpl, ...
 ├─ domain
 │  ├─ model/         Kamar, Penghuni, Tagihan, Pembayaran, StatusKamar, StatusTagihan, ...
 │  ├─ repository/    KamarRepository, PenghuniRepository, TagihanRepository, PembayaranRepository, SettingsRepository
 │  └─ usecase/       HitungStatusTagihan, BuatTagihanOtomatis, AlokasikanPembayaran, ...
+├─ di/              modul Hilt (database, DAO, DataStore, binding repository)
 ├─ ui
 │  ├─ base/          BaseViewModel
 │  ├─ navigation/    Screen (sealed), KostKuNavHost
@@ -61,11 +63,14 @@ Repositori fake untuk tes dan preview berada di `src/test` atau paket `data/fake
 | Kamar | id, nomorKamar (unik), tarifBulanan, catatan, isArsip | 1 kamar punya banyak penghuni (riwayat), maksimal 1 aktif |
 | Penghuni | id, kamarId, nama, noHp (wajib), tanggalMasuk, tanggalKeluar (null = aktif), tarifSewa, tanggalJatuhTempo (1–28) | 1 penghuni punya banyak tagihan |
 | Tagihan | id, penghuniId, periode (`YYYY-MM`), nominal, tanggalJatuhTempo, terakhirDiingatkan (opsional) | `UNIQUE(penghuniId, periode)`. Status tidak disimpan |
-| Pembayaran | id, tagihanId, tanggalBayar, nominal (> 0), metode (tunai/transfer), fotoPath (opsional), catatan, transaksiId | `transaksiId` mengelompokkan pembayaran multi-periode |
-| AlokasiPembayaran | id, pembayaranId, tagihanId, nominal | Lihat pertanyaan terbuka Q-02 |
+| Pembayaran | id, tanggalBayar, nominal (> 0), metode (tunai/transfer), fotoPath (opsional), catatan | Satu catatan per transaksi. Tanggal bayar, metode, dan foto disimpan sekali. Tidak ada `tagihanId` dan `transaksiId` (keputusan Q-02) |
+| AlokasiPembayaran | id, pembayaranId, tagihanId, nominal (> 0) | 1 Pembayaran punya 1 atau lebih alokasi. Alokasi dimulai dari tagihan dengan periode tertua. Jumlah nominal alokasi sama dengan nominal pembayaran (keputusan Q-02) |
 | Pengaturan (DataStore) | jatuhTempoDefault, pengingatAktif, hariSebelum, jamNotifikasi, tema, namaKos, templatePesanSebelumJatuhTempo, templatePesanMenunggak | Bukan di Room |
 
 Enum: `StatusKamar { KOSONG, TERISI }` (BR-01), `StatusTagihan { LUNAS, BELUM, MENUNGGAK }` (BR-07), `MetodePembayaran { TUNAI, TRANSFER }`.
+
+- **Penanda "Jatuh tempo" (keputusan D-01)**: bukan nilai enum. Penanda ini hanya tampilan untuk tagihan berstatus BELUM yang jatuh temponya ≤ `hariSebelum` hari lagi. `StatusTagihan` tetap 3 nilai.
+- **Tanpa bayar di muka (keputusan Q-03)**: pembayaran hanya bisa dialokasikan ke tagihan yang sudah ada. Nominal maksimal sama dengan total sisa tagihan yang dipilih (BR-13). Bayar di muka dicatat sebagai pengembangan lanjutan.
 
 ## 5. Aturan bisnis yang paling sering salah diimplementasi
 
@@ -88,10 +93,10 @@ PRD belum menjawab hal-hal berikut. Putuskan bersama sebelum fitur terkait diker
 
 | ID | Pertanyaan | Fitur terkait | Keputusan |
 |---|---|---|---|
-| Q-01 | Jika check-in terjadi setelah tanggal jatuh tempo penghuni di bulan itu (mis. masuk 20 Jan, jatuh tempo tanggal 5), tagihan pertama jatuh temponya kapan? Contoh PRD hanya mencakup tanggal masuk ≤ jatuh tempo | F-02, F-11 | _belum diputuskan_ |
-| Q-02 | ERD memuat entitas `AlokasiPembayaran`, sementara BR-05 memecah pembayaran menjadi beberapa catatan `Pembayaran` dengan `transaksiId` sama (setiap catatan sudah punya `tagihanId`). Apakah `AlokasiPembayaran` tetap dibuat atau cukup `transaksiId`? | F-03 | _belum diputuskan_ |
-| Q-03 | Pembayaran yang nominalnya melebihi sisa ditolak (BR-13). Bagaimana jika penghuni membayar di muka untuk bulan yang tagihannya belum dibuat? | F-03, F-11 | _belum diputuskan_ |
-| Q-04 | Tagihan periode berikutnya dibuat tepat saat siklus baru mulai atau beberapa hari sebelumnya? | F-11 | _belum diputuskan_ |
+| Q-01 | Jika check-in terjadi setelah tanggal jatuh tempo penghuni di bulan itu (mis. masuk 20 Jan, jatuh tempo tanggal 5), tagihan pertama jatuh temponya kapan? Contoh PRD hanya mencakup tanggal masuk ≤ jatuh tempo | F-02, F-11 | **B dengan aturan.** Tagihan pertama dibuat saat check-in. Jika tanggal jatuh tempo di bulan check-in belum lewat, tagihan pertama jatuh tempo pada tanggal itu. Jika sudah lewat, jatuh tempo pada hari check-in. Tagihan berikutnya mengikuti tanggal jatuh tempo bulanan. Tanpa prorata. Formulir check-in menampilkan petunjuk agar pemilik mempertimbangkan menyamakan jatuh tempo dengan tanggal masuk |
+| Q-02 | ERD memuat entitas `AlokasiPembayaran`, sementara BR-05 memecah pembayaran menjadi beberapa catatan `Pembayaran` dengan `transaksiId` sama (setiap catatan sudah punya `tagihanId`). Apakah `AlokasiPembayaran` tetap dibuat atau cukup `transaksiId`? | F-03 | **A.** Tabel `AlokasiPembayaran` dipakai (satu `Pembayaran`, banyak alokasi). `transaksiId` tidak dipakai. Alokasi dimulai dari tagihan dengan periode tertua. Lihat §4 |
+| Q-03 | Pembayaran yang nominalnya melebihi sisa ditolak (BR-13). Bagaimana jika penghuni membayar di muka untuk bulan yang tagihannya belum dibuat? | F-03, F-11 | **A.** Bayar di muka tidak boleh. Nominal maksimal sama dengan total sisa tagihan yang dipilih (BR-13). Bayar di muka dicatat sebagai pengembangan lanjutan |
+| Q-04 | Tagihan periode berikutnya dibuat tepat saat siklus baru mulai atau beberapa hari sebelumnya? | F-11 | **B (varian).** Tagihan periode P dibuat oleh worker atau saat aplikasi dibuka, pada tanggal yang lebih awal di antara tanggal 1 bulan P dan (jatuh tempo P dikurangi `hariSebelum`). Pembuatan idempoten, tidak ada duplikat (BR-14). Alasan: SC-05 dan SC-15 membutuhkan tagihan Februari sudah ada pada 10 dan 12 Februari. Tombol "Buat Tagihan" hanya ada di build debug (keputusan D-02) |
 
 ## 7. Class diagram (diperbarui seiring implementasi)
 
@@ -119,6 +124,12 @@ classDiagram
     BaseViewModel <|-- KamarListViewModel
     BaseViewModel <|-- PenghuniViewModel
     KamarListViewModel --> KamarRepository
+
+    class Tagihan
+    class Pembayaran
+    class AlokasiPembayaran
+    Pembayaran "1" *-- "1..*" AlokasiPembayaran
+    AlokasiPembayaran "*" --> "1" Tagihan
 ```
 
 Tambahkan kelas baru ke diagram ini setiap kali sebuah fitur selesai.

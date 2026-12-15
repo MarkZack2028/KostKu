@@ -20,7 +20,7 @@ Fitur dianggap selesai jika semua poin berikut terpenuhi:
 - [ ] Ada minimal satu unit test atau Compose UI test untuk logika fitur, dan tes lulus.
 - [ ] Tidak ada `!!`; `MutableStateFlow` bersifat `private`; validasi input ada sebelum data disimpan (NFR-05).
 - [ ] `docs/features/F-XX-nama.md` dibuat dari template, berisi nama kelas dan file yang sebenarnya.
-- [ ] `docs/MANDATORY_REQUIREMENTS.md`: kolom "Bukti aktual" untuk baris yang disentuh fitur ini terisi dan ✓ dicentang.
+- [ ] Bukti requirement dicatat di `docs/mandatory-requirements/` dengan menjalankan `/laporan-requirement <ID> <nama fitur>` setelah build dan test lulus. `docs/MANDATORY_REQUIREMENTS.md` hanya berisi syarat dan tidak diisi jawaban (keputusan T-03).
 - [ ] Class diagram di `docs/ARCHITECTURE.md` diperbarui jika ada kelas baru.
 - [ ] Pull request direview oleh minimal satu anggota lain.
 

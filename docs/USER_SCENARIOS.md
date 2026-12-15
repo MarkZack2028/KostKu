@@ -172,19 +172,19 @@ Konvensi:
 - **Kondisi awal**: pengingat aktif, H-3, pukul 08.00.
 - **Langkah**:
   1. Bu Sari mengaktifkan pengingat 3 hari sebelum jatuh tempo pada pukul 08.00.
-  2. Pada 12 Februari pukul 08.00, ia menerima satu notifikasi ringkasan berisi satu tagihan yang jatuh tempo dalam 3 hari (Dimas) dan satu tagihan yang menunggak (Tono).
+  2. Pada 12 Februari pukul 08.00, ia menerima satu notifikasi ringkasan: tagihan Dimas akan jatuh tempo dalam 3 hari, tagihan Tono dan Andi menunggak (keputusan Q-06).
   3. Ia membuka daftar kamar, yang menampilkan badge status tagihan terburuk pada setiap kamar terisi.
   4. Ia membuka detail Tono, melihat tagihan yang menunggak beserta sisanya, lalu menagih Tono secara langsung.
 - **Hasil yang diharapkan**: satu notifikasi ringkasan muncul; badge kamar menunjukkan status BELUM atau MENUNGGAK.
 - **Referensi**: US-07, US-08, BR-09, FR-18; terkait FR-16, FR-17.
 - **Fitur**: F-04, F-05
 - **Layar desain**: notifikasi belum ada desain. Pengaturan 15a `62:8889` (H-3, 08:00); badge di 2 `62:203`; lonceng di Beranda 1 `62:5` (`DESIGN.md` D-12).
-- **Data uji**: tanggal 12 Februari 2027 pukul 08.00; pengingat aktif, `hari_sebelum` = 3. Dimas: tagihan 2027-02 jatuh tempo 15 Februari, belum lunas. Tono: tagihan menunggak, jatuh tempo tanggal 5 (SC-12). Lihat Q-06 tentang tagihan Andi.
+- **Data uji**: tanggal 12 Februari 2027 pukul 08.00; pengingat aktif, `hari_sebelum` = 3. Dimas: tagihan 2027-02 jatuh tempo 15 Februari, belum lunas. Tono: tagihan 2027-02 menunggak, jatuh tempo tanggal 5. Andi: tagihan 2027-01 dan 2027-02 menunggak, jatuh tempo tanggal 5 (SC-06, keputusan Q-06).
 - **Uji manual**:
   - [ ] Tepat satu notifikasi muncul pada 12 Februari pukul 08.00.
-  - [ ] Notifikasi memuat tagihan Dimas (jatuh tempo dalam 3 hari) dan tagihan Tono (menunggak).
+  - [ ] Notifikasi memuat tagihan Dimas (jatuh tempo dalam 3 hari) serta tagihan Tono dan Andi (menunggak).
   - [ ] Penghuni yang semua tagihannya lunas tidak muncul. Status tagihan Januari Rina tidak disebut PRD (Q-07), jadi pastikan data seed-nya lunas sebelum memakai Rina sebagai contoh.
-  - [ ] Badge kamar Dimas BELUM dan badge kamar Tono MENUNGGAK.
+  - [ ] Badge kamar Dimas BELUM, badge kamar Tono dan Andi MENUNGGAK.
   - [ ] (turunan, flowchart SC-08) Dengan pengingat nonaktif, tidak ada notifikasi.
 
 ### SC-09 Check-out penghuni yang masih menunggak
@@ -278,7 +278,7 @@ Konvensi:
   3. Semua data langsung tersimpan di database lokal.
   4. Pengingat tetap muncul karena dijadwalkan oleh sistem Android di perangkat.
 - **Hasil yang diharapkan**: seluruh fitur utama tetap berjalan dan data tersimpan di perangkat.
-- **Referensi**: BR-04, BR-15 (lihat Q-08 tentang BR-04); terkait NFR-03.
+- **Referensi**: Batasan 04, BR-15 (PRD menulis "BR-04"; keputusan Q-08); terkait NFR-03.
 - **Fitur**: semua fitur (tugas bersama).
 - **Layar desain**: tidak ada layar khusus. Pengaturan 15b menulis "Semua pengaturan tersimpan secara lokal di perangkat".
 - **Data uji**: mode pesawat aktif; satu kamar baru (turunan: Kamar 21), satu check-in, satu pembayaran dengan foto, rekap bulan berjalan.
@@ -333,22 +333,24 @@ Konvensi:
 
 ## Data demo (seed)
 
-Gabungan tokoh dan data dari skenario PRD. Data yang tidak disebut PRD ditandai "tidak disebut PRD" dan tidak diisi tebakan.
+Seed mengikuti skenario PRD (keputusan Q-05). Nilai yang tidak disebut PRD ditetapkan tim (keputusan Q-07). Semua nomor HP fiktif.
 
-**Pemilik dan kos**: Bu Sari, Kos Melati, 20 kamar (Kamar 01 sampai Kamar 20), tarif Rp800.000 per bulan. Jatuh tempo default tanggal 5, diubah menjadi 10 mulai April 2027 (SC-12).
+**Pemilik dan kos**: Bu Sari, Kos Melati, 20 kamar (Kamar 01 sampai Kamar 20), semua bertarif Rp800.000 per bulan. Jatuh tempo default tanggal 5, diubah menjadi 10 mulai April 2027 (SC-12).
 
-| Tokoh | Kamar | Tanggal masuk | Jatuh tempo | Tagihan dan pembayaran | Skenario |
-|---|---|---|---|---|---|
-| Rina | Kamar 03 | 1 Januari 2027 | Tanggal 5 | 2027-01 Rp800.000 jatuh tempo 5 Januari (pembayaran tidak disebut PRD). 2027-02 dibayar Rp800.000 tanggal 4 Februari 2027, transfer, dengan foto. 2027-03 Rp800.000 belum dibayar. Check-out 20 Maret 2027; tidak ada tagihan April | SC-02, SC-04, SC-09, SC-11 |
-| Dimas | Kamar 07 | 15 Januari 2027 | Tanggal 15 | 2027-01 jatuh tempo 15 Januari (pembayaran tidak disebut PRD). 2027-02 Rp800.000: Rp400.000 tanggal 10 Februari dan Rp400.000 tanggal 20 Februari 2027. Nomor HP berawalan 0812 | SC-03, SC-05, SC-08, SC-10, SC-11, SC-12, SC-15 |
-| Andi | Kamar 12 | Tidak disebut PRD | Tidak disebut PRD | 2027-01, 2027-02, 2027-03 masing-masing Rp800.000 belum dibayar, lalu dilunasi Rp2.400.000 tanggal 10 Maret 2027 dalam satu transaksi | SC-06 |
-| Tono | Tidak disebut PRD | Tidak disebut PRD | Tanggal 5 | Tunggakan 2027-01 dilunasi Rp800.000 tanggal 2 Februari 2027. Tagihan menunggak per 12 Februari 2027. 2027-03 bersisa Rp300.000 | SC-07, SC-08, SC-11, SC-12, SC-15 |
-| Penghuni baru | Kamar 03 | Setelah April 2027 (tanggal tidak disebut) | Tanggal 10 (default baru) | Tidak disebut PRD | SC-12 |
-| Penghuni lama Kamar 20 | Kamar 20 | Tidak disebut PRD | Tidak disebut PRD | Ada riwayat tagihan; Kamar 20 diarsipkan | SC-10 |
+| Tokoh | Kamar | Tanggal masuk | Jatuh tempo | Nomor HP | Tagihan dan pembayaran | Skenario |
+|---|---|---|---|---|---|---|
+| Rina | Kamar 03 | 1 Januari 2027 | Tanggal 5 | 081200000103 | 2027-01 Rp800.000 dibayar penuh 3 Januari 2027. 2027-02 dibayar Rp800.000 tanggal 4 Februari 2027, transfer, dengan foto. 2027-03 Rp800.000 belum dibayar. Check-out 20 Maret 2027; tidak ada tagihan April | SC-02, SC-04, SC-09, SC-11 |
+| Dimas | Kamar 07 | 15 Januari 2027 | Tanggal 15 | 081200000107 | 2027-01 dibayar penuh 15 Januari 2027. 2027-02 Rp800.000: Rp400.000 tanggal 10 Februari dan Rp400.000 tanggal 20 Februari 2027 | SC-03, SC-05, SC-08, SC-10, SC-11, SC-12, SC-15 |
+| Andi | Kamar 12 | 1 Januari 2027 | Tanggal 5 | 081200000112 | 2027-01, 2027-02, 2027-03 masing-masing Rp800.000 belum dibayar sampai 10 Maret 2027, lalu dilunasi Rp2.400.000 tanggal 10 Maret 2027 dalam satu transaksi | SC-06, SC-08 |
+| Tono | Kamar 05 | 1 Desember 2026 | Tanggal 5 | 081200000105 | 2026-12 dibayar tepat waktu. 2027-01 dibayar Rp800.000 tanggal 2 Februari 2027. 2027-02 belum dibayar per 12 Februari 2027. 2027-03 dibayar Rp500.000 sehingga sisa Rp300.000 | SC-07, SC-08, SC-11, SC-12, SC-15 |
+| Yoga (penghuni lama) | Kamar 20 | 1 Juni 2026 | Tidak ditetapkan | Tidak ditetapkan | Keluar 30 November 2026. Semua tagihan lunas | SC-10 |
+| Penghuni baru | Kamar 03 | Setelah April 2027 (tanggal tidak disebut) | Tanggal 10 (default baru) | Tidak ditetapkan | Tidak disebut PRD | SC-12 |
 
 Kejadian tambahan: Kamar 05 diinput dua kali dan input kedua ditolak (SC-01).
 
-**Data contoh di desain Figma berbeda** (dari `DESIGN.md` §1): Rina di Kamar 01 (masuk 05 September 2026, jatuh tempo tanggal 05), Dimas di Kamar 03 (jatuh tempo tanggal 01, 0812-3456-7890), Andi di Kamar 04 (masuk 10 September 2026, jatuh tempo tanggal 10), Budi di Kamar 07 (tagihan Januari 2027 jatuh tempo 03 Januari 2027), Nadia Putri di Kamar 02 (masuk 07 Desember 2026, jatuh tempo tanggal 10, 0813-9876-5432), 20 kamar dengan 15 terisi dan 5 kosong, Kamar 03 dengan tarif contoh Rp850.000, dan periode sekitar Desember 2026. Tono tidak terlihat di desain yang terbaca.
+**Pemeriksaan SC-11**: pemasukan Februari 2027 tetap Rp2.400.000, yaitu Tono Rp800.000 (2 Februari) + Rina Rp800.000 (4 Februari) + Dimas Rp400.000 (10 Februari) + Rp400.000 (20 Februari). Pembayaran Januari Rina dan Dimas jatuh di bulan Januari, jadi tidak ikut terhitung.
+
+**Data contoh di desain Figma berbeda** (dari `DESIGN.md` §1) dan tidak dipakai untuk seed: Rina di Kamar 01, Dimas di Kamar 03, Andi di Kamar 04, Budi di Kamar 07, Nadia Putri di Kamar 02, Kamar 03 dengan tarif contoh Rp850.000, dan periode sekitar Desember 2026.
 
 ## Selisih
 

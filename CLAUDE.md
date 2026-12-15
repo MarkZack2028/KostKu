@@ -52,7 +52,7 @@ Sebuah fitur belum selesai sebelum semua poin ini terpenuhi:
 1. Kode berjalan dan lolos build. Ada minimal satu unit test atau Compose UI test untuk logika fitur itu.
 2. Aturan bisnis dan skenario PRD yang direferensikan fitur itu terpenuhi (lihat tabel di `docs/FEATURE_ASSIGNMENT.md`).
 3. **Dokumentasi fitur dibuat** di `docs/features/F-XX-nama-fitur.md` memakai `docs/features/_TEMPLATE.md`. Dokumentasi harus mencantumkan nama kelas, file, dan fungsi yang sebenarnya, bukan rencana.
-4. **`docs/MANDATORY_REQUIREMENTS.md` diperbarui**: kolom "Bukti aktual" untuk Tabel 3 (OOP) dan Tabel 4 (Coverage) yang disentuh fitur itu diisi dengan nama kelas, file, atau fungsi nyata, dan ✓ dicentang.
+4. **Bukti requirement dicatat di `docs/mandatory-requirements/`** lewat `/laporan-requirement <ID> <nama fitur>`: laporan fitur di `fitur/` dan rekap Table 3 dan Table 4 di `README.md`, berisi nama kelas, file, atau fungsi nyata. `docs/MANDATORY_REQUIREMENTS.md` hanya berisi syarat dan tidak diisi jawaban (keputusan T-03).
 5. Class diagram di `docs/ARCHITECTURE.md` diperbarui kalau ada kelas baru.
 
 Setelah selesai mengimplementasikan sebuah fitur, Claude wajib langsung membuat dokumen pada poin 3 dan 4 tanpa menunggu diminta, lalu merangkum hasilnya.
