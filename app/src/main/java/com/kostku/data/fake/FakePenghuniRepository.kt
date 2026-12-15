@@ -15,6 +15,8 @@ class FakePenghuniRepository(awal: List<Penghuni> = emptyList()) : PenghuniRepos
     override fun observePenghuniAktif(): Flow<List<Penghuni>> =
         data.map { daftar -> daftar.filter { it.isAktif }.sortedBy { it.nama } }
 
+    override fun observeSemuaPenghuni(): Flow<List<Penghuni>> = data.map { daftar -> daftar.sortedBy { it.nama } }
+
     override fun observeRiwayatByKamar(kamarId: Long): Flow<List<Penghuni>> =
         data.map { daftar -> daftar.filter { it.kamarId == kamarId }.sortedByDescending { it.tanggalMasuk } }
 

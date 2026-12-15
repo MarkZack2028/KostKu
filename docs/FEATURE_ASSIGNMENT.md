@@ -106,7 +106,7 @@ Isi nama dan perbarui status. Status: `Belum` → `Dikerjakan` → `Selesai` (se
 | F-01 | Niko Aditya Alansyah | `feature/F-01-kamar` | Selesai | [F-01-manajemen-kamar.md](features/F-01-manajemen-kamar.md) |
 | F-02 | Niko Aditya Alansyah | `feature/F-02-penghuni` | Dikerjakan | [F-02-manajemen-penghuni.md](features/F-02-manajemen-penghuni.md) |
 | F-03 | Dzakki Naufal Hanif | `feature/F-03-pembayaran` | Belum | |
-| F-04 | Dzakki Naufal Hanif | `feature/F-04-tunggakan` | Belum | |
+| F-04 | Dzakki Naufal Hanif | `feature/F-04-tunggakan` | Dikerjakan | [F-04-pemantauan-tunggakan.md](features/F-04-pemantauan-tunggakan.md) |
 | F-05 | Anjalin Aida Faza | `feature/F-05-pengingat` | Belum | |
 | F-06 | Annisa Ramadhani | `feature/F-06-foto-bukti` | Belum | |
 | F-07 | Aulia Fakhirah Hendraini | `feature/F-07-rekap` | Belum | |

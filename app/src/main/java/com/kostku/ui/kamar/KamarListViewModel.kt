@@ -7,7 +7,12 @@ import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.model.denganPenghuniAktif
 import com.kostku.domain.model.saringKamar
 import com.kostku.domain.repository.KamarRepository
+import com.kostku.domain.model.denganSisa
+import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
+import com.kostku.domain.repository.TagihanRepository
+import com.kostku.domain.usecase.HitungStatusTagihan
+import com.kostku.util.PenyediaTanggal
 import com.kostku.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +29,7 @@ data class KamarItemUi(
     val tarifBulanan: Long,
     val status: StatusKamar,
     val namaPenghuni: String?,
-    /** Badge tagihan terburuk (UC-01 A1). Diisi setelah F-04 tersedia; null berarti tidak ditampilkan. */
+    /** Badge tagihan terburuk (UC-01 A1, F-04). Null jika kamar kosong atau penghuninya belum punya tagihan. */
     val statusTagihanTerburuk: StatusTagihan? = null,
 )
 
@@ -46,6 +51,10 @@ data class KamarListUiState(
 class KamarListViewModel @Inject constructor(
     kamarRepository: KamarRepository,
     penghuniRepository: PenghuniRepository,
+    tagihanRepository: TagihanRepository,
+    pembayaranRepository: PembayaranRepository,
+    private val hitungStatusTagihan: HitungStatusTagihan,
+    private val penyediaTanggal: PenyediaTanggal,
 ) : BaseViewModel() {
 
     private val _filter = MutableStateFlow(FilterKamar.SEMUA)
@@ -54,17 +63,29 @@ class KamarListViewModel @Inject constructor(
     val uiState: StateFlow<KamarListUiState> = _uiState.asStateFlow()
 
     init {
+        // F-04: status tagihan terburuk per penghuni aktif, untuk badge di setiap kamar terisi (UC-01 A1).
+        val statusTerburukFlow = combine(
+            tagihanRepository.observeSemuaTagihan(),
+            pembayaranRepository.observeTotalDibayarPerTagihan(),
+        ) { tagihan, totalDibayar ->
+            val hariIni = penyediaTanggal.hariIni()
+            tagihan.denganSisa(totalDibayar)
+                .groupBy { it.tagihan.penghuniId }
+                .mapValues { (_, daftar) -> hitungStatusTagihan.statusTerburuk(daftar, hariIni) }
+        }
+
         launchSafely {
             combine(
-                kamarRepository.observeKamar(),
-                penghuniRepository.observePenghuniAktif(),
+                combine(kamarRepository.observeKamar(), penghuniRepository.observePenghuniAktif(), statusTerburukFlow) { kamar, penghuniAktif, statusTerburuk ->
+                    Triple(kamar, penghuniAktif, statusTerburuk)
+                },
                 _filter,
                 _kueri,
-            ) { kamar, penghuniAktif, filter, kueri ->
+            ) { (kamar, penghuniAktif, statusTerburuk), filter, kueri ->
                 val semua = kamar.denganPenghuniAktif(penghuniAktif)
                 KamarListUiState(
                     isLoading = false,
-                    daftar = saringKamar(semua, filter, kueri).map { it.keItemUi() },
+                    daftar = saringKamar(semua, filter, kueri).map { it.keItemUi(statusTerburuk) },
                     filter = filter,
                     kueri = kueri,
                     jumlahSemua = semua.size,
@@ -85,11 +106,12 @@ class KamarListViewModel @Inject constructor(
         _uiState.update { it.copy(kueri = kueri) }
     }
 
-    private fun KamarDenganPenghuni.keItemUi() = KamarItemUi(
+    private fun KamarDenganPenghuni.keItemUi(statusTerburuk: Map<Long, StatusTagihan?>) = KamarItemUi(
         id = kamar.id,
         nomorKamar = kamar.nomorKamar,
         tarifBulanan = kamar.tarifBulanan,
         status = status,
         namaPenghuni = penghuniAktif?.nama,
+        statusTagihanTerburuk = penghuniAktif?.let { statusTerburuk[it.id] },
     )
 }

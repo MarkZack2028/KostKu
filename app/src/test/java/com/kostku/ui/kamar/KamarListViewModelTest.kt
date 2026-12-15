@@ -1,11 +1,15 @@
 package com.kostku.ui.kamar
 
 import com.kostku.data.fake.FakeKamarRepository
+import com.kostku.data.fake.FakePembayaranRepository
 import com.kostku.data.fake.FakePenghuniRepository
+import com.kostku.data.fake.FakePenyediaTanggal
+import com.kostku.data.fake.FakeTagihanRepository
 import com.kostku.domain.model.FilterKamar
 import com.kostku.domain.model.Kamar
 import com.kostku.domain.model.Penghuni
 import com.kostku.domain.model.StatusKamar
+import com.kostku.domain.usecase.HitungStatusTagihan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -52,7 +56,7 @@ class KamarListViewModelTest {
 
     @Test
     fun `daftar menampilkan kamar aktif dengan status dan jumlah per filter`() = runTest {
-        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository)
+        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository, FakeTagihanRepository(), FakePembayaranRepository(), HitungStatusTagihan(), FakePenyediaTanggal(LocalDate.of(2027, 2, 12)))
 
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
@@ -64,7 +68,7 @@ class KamarListViewModelTest {
 
     @Test
     fun `filter kosong dan pencarian memperbarui daftar tanpa mengubah jumlah`() = runTest {
-        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository)
+        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository, FakeTagihanRepository(), FakePembayaranRepository(), HitungStatusTagihan(), FakePenyediaTanggal(LocalDate.of(2027, 2, 12)))
 
         viewModel.pilihFilter(FilterKamar.KOSONG)
         assertEquals(listOf("03"), viewModel.uiState.value.daftar.map { it.nomorKamar })
@@ -77,7 +81,7 @@ class KamarListViewModelTest {
 
     @Test
     fun `kamar baru langsung tampil dengan status KOSONG`() = runTest {
-        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository)
+        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository, FakeTagihanRepository(), FakePembayaranRepository(), HitungStatusTagihan(), FakePenyediaTanggal(LocalDate.of(2027, 2, 12)))
 
         kamarRepository.tambah(Kamar(nomorKamar = "05", tarifBulanan = 800_000))
 
@@ -87,7 +91,7 @@ class KamarListViewModelTest {
 
     @Test
     fun `tanpa kamar sama sekali layar menampilkan ajakan menambah kamar`() = runTest {
-        val viewModel = KamarListViewModel(FakeKamarRepository(), FakePenghuniRepository())
+        val viewModel = KamarListViewModel(FakeKamarRepository(), FakePenghuniRepository(), FakeTagihanRepository(), FakePembayaranRepository(), HitungStatusTagihan(), FakePenyediaTanggal(LocalDate.of(2027, 2, 12)))
 
         assertTrue(viewModel.uiState.value.belumAdaKamar)
     }

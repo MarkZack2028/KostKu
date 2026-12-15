@@ -12,6 +12,9 @@ interface PenghuniDao {
     @Query("SELECT * FROM penghuni WHERE tanggalKeluar IS NULL ORDER BY nama")
     fun observeAktif(): Flow<List<PenghuniEntity>>
 
+    @Query("SELECT * FROM penghuni ORDER BY nama")
+    fun observeSemua(): Flow<List<PenghuniEntity>>
+
     @Query("SELECT * FROM penghuni WHERE kamarId = :kamarId ORDER BY tanggalMasuk DESC")
     fun observeByKamar(kamarId: Long): Flow<List<PenghuniEntity>>
 

@@ -20,6 +20,7 @@ import com.kostku.ui.kamar.KamarListScreen
 import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
+import com.kostku.ui.tagihan.TagihanScreen
 
 /**
  * Peta semua rute. File bersama: setiap pemilik fitur mengganti PlaceholderScreen miliknya
@@ -48,7 +49,9 @@ fun KostKuNavHost(
             )
         }
         composable(Screen.Tagihan.route) {
-            PlaceholderScreen(stringResource(R.string.tab_tagihan), "F-04")
+            TagihanScreen(
+                onPilihPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+            )
         }
         composable(Screen.Rekap.route) {
             PlaceholderScreen(stringResource(R.string.judul_laporan), "F-07")
