@@ -19,7 +19,7 @@ Pemilik kos bisa mencatat penghuni baru di kamar KOSONG lewat formulir check-in.
 | User story | US-04, US-05 |
 | Kebutuhan fungsional | FR-06, FR-07, FR-08, FR-33, FR-34; FR-25 (tagihan pertama, lihat Q-13) |
 | Aturan bisnis | BR-02, BR-03, BR-04, BR-08; BR-06 dan BR-14 untuk tagihan pertama |
-| Skenario yang sudah diuji | SC-02, SC-03 (bagian check-in), SC-09 (bagian check-out); unit test |
+| Skenario yang sudah diuji | SC-02, SC-03 (bagian check-in), SC-09, SC-10 (lanjutan F-01): unit test dan manual |
 | Use case | UC-05, UC-06 |
 | Keputusan tim | Q-01 (jatuh tempo tagihan pertama), Q-13 (F-02 membuat tagihan pertama), Q-14 (validasi tanggal keluar) |
 
@@ -126,16 +126,16 @@ Pemilik kos bisa mencatat penghuni baru di kamar KOSONG lewat formulir check-in.
 | `PhoneNumberFormatterTest` (3 tes) | `app/src/test/java/com/kostku/util/PhoneNumberFormatterTest.kt` | Format 08/62/+62, nomor tidak valid, batas panjang |
 | `CheckInViewModelTest` (5 tes) | `app/src/test/java/com/kostku/ui/penghuni/CheckInViewModelTest.kt` | SC-12 (default jatuh tempo 10 terisi), BR-08 (default pengaturan tidak berubah), galat, petunjuk Q-01, BR-02 di layar |
 
-**Manual** (belum dijalankan; isi setelah uji di ponsel atau emulator)
+**Manual** (dijalankan di ponsel Android oleh Niko, 15 Desember 2026)
 
 | Skenario | Langkah | Hasil yang diharapkan | Lulus? |
 |---|---|---|---|
-| SC-02 | Buka Kamar 03 (KOSONG) → Check-in Penghuni → isi Rina, 081200000103, tanggal masuk 1 Januari 2027 → Simpan | Jatuh tempo terisi 5; Kamar 03 TERISI; snackbar tagihan Januari 2027 Rp800.000 jatuh tempo 5 Januari 2027; detail penghuni menampilkan tagihan itu | ☐ |
-| SC-02 (BR-02) | Buka Kamar 03 yang sudah TERISI | Tombol check-in tidak tampil | ☐ |
-| SC-03 (check-in) | Check-in Dimas di Kamar 07, masuk 15 Januari 2027, ganti jatuh tempo menjadi 15 | Jatuh tempo Dimas 15; tagihan 2027-01 jatuh tempo 15 Januari 2027; default pengaturan tetap 5 | ☐ |
-| Q-01 | Check-in dengan tanggal masuk 20 dan jatuh tempo 5 | Petunjuk tampil; tagihan pertama jatuh tempo pada hari masuk | ☐ |
-| SC-09 | Buka Kamar 03 → Check-out Penghuni → lihat ringkasan → isi 20 Maret 2027 → Check-out → batal, lalu ulangi dan konfirmasi | Batal tidak mengubah apa pun; setelah konfirmasi Kamar 03 KOSONG dan tagihan belum lunas tetap tampil di detail Rina | ☐ |
-| SC-10 (lanjutan F-01) | Hapus kamar berpenghuni, lalu hapus kamar yang penghuninya sudah check-out | Ditolak; lalu diarsipkan | ☐ |
+| SC-02 | Buka Kamar 03 (KOSONG) → Check-in Penghuni → isi Rina, 081200000103, tanggal masuk 1 Januari 2027 → Simpan | Jatuh tempo terisi 5; Kamar 03 TERISI; snackbar tagihan Januari 2027 Rp800.000 jatuh tempo 5 Januari 2027; detail penghuni menampilkan tagihan itu | ☑ |
+| SC-02 (BR-02) | Buka Kamar 03 yang sudah TERISI | Tombol check-in tidak tampil | ☑ |
+| SC-03 (check-in) | Check-in Dimas di Kamar 07, masuk 15 Januari 2027, ganti jatuh tempo menjadi 15 | Jatuh tempo Dimas 15; tagihan 2027-01 jatuh tempo 15 Januari 2027; default pengaturan tetap 5 | ☑ |
+| Q-01 | Check-in dengan tanggal masuk 20 dan jatuh tempo 5 | Petunjuk tampil; tagihan pertama jatuh tempo pada hari masuk | ☑ |
+| SC-09 | Buka Kamar 03 → Check-out Penghuni → lihat ringkasan → isi 20 Maret 2027 → Check-out → batal, lalu ulangi dan konfirmasi | Batal tidak mengubah apa pun; setelah konfirmasi Kamar 03 KOSONG dan tagihan belum lunas tetap tampil di detail Rina | ☑ |
+| SC-10 (lanjutan F-01) | Hapus kamar berpenghuni, lalu hapus kamar yang penghuninya sudah check-out | Ditolak; lalu diarsipkan | ☑ |
 
 ## 9. Tangkapan layar
 
