@@ -30,7 +30,7 @@ com.kostku
 ├─ domain
 │  ├─ model/         Kamar, Penghuni, Tagihan, Pembayaran, StatusKamar, StatusTagihan, ...
 │  ├─ repository/    KamarRepository, PenghuniRepository, TagihanRepository, PembayaranRepository, SettingsRepository
-│  └─ usecase/       SimpanKamar, HapusAtauArsipkanKamar (F-01); usulan: HitungStatusTagihan, BuatTagihanOtomatis, AlokasikanPembayaran, ...
+│  └─ usecase/       SimpanKamar, HapusAtauArsipkanKamar (F-01); CheckInPenghuni, CheckOutPenghuni, HitungTagihanPertama (F-02); usulan: HitungStatusTagihan, BuatTagihanOtomatis, AlokasikanPembayaran, ...
 ├─ di/              modul Hilt (database, DAO, DataStore, binding repository)
 ├─ ui
 │  ├─ base/          BaseViewModel
@@ -243,8 +243,80 @@ classDiagram
     KamarListViewModel ..> FilterKamar
     DetailKamarViewModel --> HapusAtauArsipkanKamar
     FormKamarViewModel --> SimpanKamar
+
+    %% F-02 Manajemen penghuni
+    class HitungTagihanPertama {
+        +invoke(penghuni) Tagihan
+        +jatuhTempoPertama(tanggalMasuk, tanggalJatuhTempo)$ LocalDate
+    }
+    class CheckInPenghuni {
+        +invoke(InputCheckIn) HasilCheckIn
+        +normalisasiNama(input)$ String
+    }
+    class CheckOutPenghuni {
+        +invoke(penghuniId, tanggalKeluar) HasilCheckOut
+        +validasiTanggalKeluar(penghuni, tanggalKeluar)$ GalatCheckOut?
+    }
+    class HasilCheckIn { <<sealed>> }
+    HasilCheckIn <|-- `HasilCheckIn.Berhasil`
+    HasilCheckIn <|-- `HasilCheckIn.Gagal`
+    HasilCheckIn <|-- DitolakKamarTerisi
+    HasilCheckIn <|-- KamarTidakTersedia
+    class HasilCheckOut { <<sealed>> }
+    HasilCheckOut <|-- `HasilCheckOut.Berhasil`
+    HasilCheckOut <|-- `HasilCheckOut.Gagal`
+    HasilCheckOut <|-- PenghuniTidakAktif
+    class GalatCheckIn { <<enumeration>> }
+    class GalatCheckOut { <<enumeration>> }
+    class TagihanDenganSisa {
+        +tagihan Tagihan
+        +totalDibayar Long
+        +sisa Long
+        +belumLunas Boolean
+    }
+    class PhoneNumberFormatter {
+        <<object>>
+        +keFormat62(input) String?
+        +keFormatLokal(input) String?
+        +isValid(input) Boolean
+    }
+    CheckInPenghuni --> KamarRepository
+    CheckInPenghuni --> PenghuniRepository
+    CheckInPenghuni --> TagihanRepository
+    CheckInPenghuni --> TransactionRunner
+    CheckInPenghuni --> HitungTagihanPertama
+    CheckInPenghuni ..> PhoneNumberFormatter
+    CheckInPenghuni ..> HasilCheckIn
+    CheckOutPenghuni --> PenghuniRepository
+    CheckOutPenghuni --> TransactionRunner
+    CheckOutPenghuni ..> HasilCheckOut
+    TagihanDenganSisa --> Tagihan
+
+    class CheckInViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~CheckInUiState~
+        +simpan()
+    }
+    class CheckOutViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~CheckOutUiState~
+        +mintaKonfirmasi()
+        +konfirmasi()
+        +batalKonfirmasi()
+    }
+    class DetailPenghuniViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~DetailPenghuniUiState~
+    }
+    BaseViewModel <|-- CheckInViewModel
+    BaseViewModel <|-- CheckOutViewModel
+    BaseViewModel <|-- DetailPenghuniViewModel
+    CheckInViewModel --> CheckInPenghuni
+    CheckOutViewModel --> CheckOutPenghuni
+    CheckOutViewModel ..> TagihanDenganSisa
+    DetailPenghuniViewModel ..> TagihanDenganSisa
 ```
 
-Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.
+Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.
 
 Tambahkan kelas baru ke diagram ini setiap kali sebuah fitur selesai.

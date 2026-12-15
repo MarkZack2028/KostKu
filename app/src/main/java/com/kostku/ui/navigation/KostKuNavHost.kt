@@ -17,6 +17,9 @@ import com.kostku.ui.components.PlaceholderScreen
 import com.kostku.ui.kamar.DetailKamarScreen
 import com.kostku.ui.kamar.FormKamarScreen
 import com.kostku.ui.kamar.KamarListScreen
+import com.kostku.ui.penghuni.CheckInScreen
+import com.kostku.ui.penghuni.CheckOutScreen
+import com.kostku.ui.penghuni.DetailPenghuniScreen
 
 /**
  * Peta semua rute. File bersama: setiap pemilik fitur mengganti PlaceholderScreen miliknya
@@ -62,6 +65,8 @@ fun KostKuNavHost(
                 onKembali = { navController.popBackStack() },
                 onUbahKamar = { kamarId -> navController.navigate(Screen.FormKamar.buatRute(kamarId)) },
                 onCheckIn = { kamarId -> navController.navigate(Screen.CheckIn.buatRute(kamarId)) },
+                onCheckOut = { penghuniId -> navController.navigate(Screen.CheckOut.buatRute(penghuniId)) },
+                onLihatPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
                 onSelesaiHapus = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
                 pesanMasuk = pesan,
                 onPesanDitampilkan = { entry.hapusPesanMasuk() },
@@ -85,13 +90,31 @@ fun KostKuNavHost(
             route = Screen.CheckIn.route,
             arguments = listOf(navArgument(Screen.CheckIn.ARG_KAMAR_ID) { type = NavType.LongType }),
         ) {
-            PlaceholderScreen(stringResource(R.string.judul_check_in), "F-02")
+            CheckInScreen(
+                onKembali = { navController.popBackStack() },
+                onSelesai = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
+            )
+        }
+        composable(
+            route = Screen.CheckOut.route,
+            arguments = listOf(navArgument(Screen.CheckOut.ARG_PENGHUNI_ID) { type = NavType.LongType }),
+        ) {
+            CheckOutScreen(
+                onKembali = { navController.popBackStack() },
+                onSelesai = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
+            )
         }
         composable(
             route = Screen.DetailPenghuni.route,
             arguments = listOf(navArgument(Screen.DetailPenghuni.ARG_PENGHUNI_ID) { type = NavType.LongType }),
-        ) {
-            PlaceholderScreen(stringResource(R.string.judul_detail_penghuni), "F-02")
+        ) { entry ->
+            val pesan by entry.pesanMasuk()
+            DetailPenghuniScreen(
+                onKembali = { navController.popBackStack() },
+                onCheckOut = { penghuniId -> navController.navigate(Screen.CheckOut.buatRute(penghuniId)) },
+                pesanMasuk = pesan,
+                onPesanDitampilkan = { entry.hapusPesanMasuk() },
+            )
         }
         composable(
             route = Screen.CatatPembayaran.route,

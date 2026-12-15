@@ -46,6 +46,8 @@ Keputusan ini memengaruhi skema Room, enum, dan struktur proyek. Kalau diubah se
 | D-11 | Nama rute `Screen` untuk layar pemasukan | A. Ikut desain: "Laporan"<br>B. Ikut PRD: "Rekap" | F-07 | **B.** Nama rute `Screen.Rekap` (selaras PRD, US-10, FR-19–21), sedangkan judul layar boleh mengikuti desain ("Laporan"). |
 | D-12 | Angka badge lonceng (2 di desain, 3 di nama layer) dan apa yang dihitungnya | Tentukan yang dihitung: jumlah tagihan, penghuni, atau notifikasi | Beranda | Badge berisi jumlah tagihan belum lunas yang akan jatuh tempo (≤ `hari_sebelum`) ditambah yang menunggak, sama dengan isi notifikasi ringkasan. |
 | D-07, D-08 | Layar 13 tidak ditemukan. Varian 03b–03d, 04a–04b, 09a–09d tidak ada | Tanyakan ke pembuat desain | Desain | Ditanyakan ke pembuat desain; sementara memakai varian terdekat yang ada dan tidak memblokir Milestone 0. |
+| Q-13 | Siapa yang membuat tagihan pertama saat check-in (FR-25, «include» UC-05 → UC-08), padahal F-11 belum dikerjakan? | A. F-02 membuat fungsi domain sendiri dan F-11 memakai ulang<br>B. Interface yang diisi F-11 nanti<br>C. Menunggu F-11 | F-02, F-11 | **A.** `HitungTagihanPertama` (`domain/usecase`) dibuat di F-02 dan dipanggil `CheckInPenghuni` dalam satu transaksi. F-11 memakai ulang kelas ini dan tidak menulis ulang aturan BR-06/Q-01. |
+| Q-14 | Validasi tanggal check-out (UC-06 "Ambigu": PRD tidak mengatur) | A. Tanggal keluar tidak boleh sebelum tanggal masuk; boleh sama dan boleh di masa depan<br>B. Tanpa validasi | F-02 | **A.** Ditolak dengan `GalatCheckOut.TANGGAL_KELUAR_SEBELUM_MASUK` di `CheckOutPenghuni.validasiTanggalKeluar()`. |
 
 ## 3. Bukan keputusan, tetapi perlu ditindaklanjuti
 
@@ -61,3 +63,4 @@ Keputusan ini memengaruhi skema Room, enum, dan struktur proyek. Kalau diubah se
 | Tanggal | ID | Keputusan | Alasan | Hadir |
 |---|---|---|---|---|
 | 2026-12-15 | Q-01 sampai Q-12, D-01 sampai D-13, T-01 sampai T-03 | Lihat kolom Keputusan di §1 dan §2 | Alasan singkat tercantum di kolom Keputusan | _(belum diisi)_ |
+| 2026-12-15 | Q-13, Q-14 | Lihat kolom Keputusan di §2 | Diputuskan pemilik F-02 saat implementasi; Q-13 perlu dikabarkan ke pemilik F-11 | Niko Aditya Alansyah |
