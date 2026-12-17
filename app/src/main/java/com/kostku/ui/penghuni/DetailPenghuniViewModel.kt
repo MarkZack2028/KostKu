@@ -1,6 +1,7 @@
 package com.kostku.ui.penghuni
 
 import androidx.lifecycle.SavedStateHandle
+import com.kostku.domain.model.Pembayaran
 import com.kostku.domain.model.Penghuni
 import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.model.TagihanDenganSisa
@@ -34,14 +35,19 @@ data class DetailPenghuniUiState(
     val tagihan: List<TagihanDenganSisa> = emptyList(),
     /** Status BR-07 per id tagihan (F-04), dihitung dari sisa dan tanggal hari ini. */
     val statusTagihan: Map<Long, StatusTagihan> = emptyMap(),
+    /** Riwayat pembayaran (F-03), terbaru di atas. Pembayaran multi-tagihan tampil sebagai satu baris. */
+    val riwayatPembayaran: List<Pembayaran> = emptyList(),
 ) {
+    /** Tombol "Catat Pembayaran" hanya berguna jika ada sisa. Penghuni check-out tetap boleh membayar (BR-04). */
+    val bisaCatatPembayaran: Boolean get() = tagihan.any { it.belumLunas }
+
     val totalSisa: Long get() = tagihan.totalSisa()
 }
 
 /**
  * Layar 6 Detail Penghuni: informasi penghuni dan daftar tagihan beserta sisanya.
  * Tagihan penghuni yang sudah check-out tetap tampil di sini (UC-06 langkah 11).
- * Badge status dihitung `HitungStatusTagihan` (F-04). Riwayat pembayaran (F-03) ditambahkan pemilik fitur itu.
+ * Badge status dihitung `HitungStatusTagihan` (F-04). Riwayat pembayaran berasal dari F-03.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -74,7 +80,12 @@ class DetailPenghuniViewModel @Inject constructor(
         ) { tagihan, totalDibayar -> tagihan.denganSisa(totalDibayar) }
 
         launchSafely(onError = { _uiState.update { it.copy(isLoading = false) } }) {
-            combine(penghuniFlow, nomorKamarFlow, tagihanFlow) { penghuni, nomorKamar, tagihan ->
+            combine(
+                penghuniFlow,
+                nomorKamarFlow,
+                tagihanFlow,
+                pembayaranRepository.observePembayaranByPenghuni(penghuniId),
+            ) { penghuni, nomorKamar, tagihan, riwayat ->
                 val hariIni = penyediaTanggal.hariIni()
                 DetailPenghuniUiState(
                     isLoading = false,
@@ -82,6 +93,7 @@ class DetailPenghuniViewModel @Inject constructor(
                     nomorKamar = nomorKamar,
                     tagihan = tagihan,
                     statusTagihan = tagihan.associate { it.tagihan.id to hitungStatusTagihan(it, hariIni) },
+                    riwayatPembayaran = riwayat.sortedWith(compareByDescending<Pembayaran> { it.tanggalBayar }.thenByDescending { it.id }),
                 )
             }.collect { state -> _uiState.value = state }
         }

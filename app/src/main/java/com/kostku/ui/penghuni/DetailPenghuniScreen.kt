@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,6 +45,7 @@ import com.kostku.domain.model.TagihanDenganSisa
 import com.kostku.ui.base.UiEvent
 import com.kostku.ui.components.BarisInfo
 import com.kostku.ui.components.StatusBadge
+import com.kostku.ui.pembayaran.DaftarRiwayatPembayaran
 import com.kostku.ui.theme.Dimens
 import com.kostku.ui.theme.KostKuTheme
 import com.kostku.util.formatRupiah
@@ -56,6 +58,7 @@ import java.time.YearMonth
 fun DetailPenghuniScreen(
     onKembali: () -> Unit,
     onCheckOut: (Long) -> Unit,
+    onCatatPembayaran: (Long) -> Unit,
     pesanMasuk: String?,
     onPesanDitampilkan: () -> Unit,
     viewModel: DetailPenghuniViewModel = hiltViewModel(),
@@ -84,6 +87,7 @@ fun DetailPenghuniScreen(
         snackbarHostState = snackbarHostState,
         onKembali = onKembali,
         onCheckOut = onCheckOut,
+        onCatatPembayaran = onCatatPembayaran,
     )
 }
 
@@ -93,6 +97,7 @@ fun DetailPenghuniContent(
     uiState: DetailPenghuniUiState,
     onKembali: () -> Unit,
     onCheckOut: (Long) -> Unit,
+    onCatatPembayaran: (Long) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -130,6 +135,7 @@ fun DetailPenghuniContent(
                     penghuni = penghuni,
                     uiState = uiState,
                     onCheckOut = { onCheckOut(penghuni.id) },
+                    onCatatPembayaran = { onCatatPembayaran(penghuni.id) },
                 )
             }
         }
@@ -141,6 +147,7 @@ private fun IsiDetailPenghuni(
     penghuni: Penghuni,
     uiState: DetailPenghuniUiState,
     onCheckOut: () -> Unit,
+    onCatatPembayaran: () -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(Dimens.Jarak),
@@ -185,6 +192,29 @@ private fun IsiDetailPenghuni(
                 } else {
                     BarisInfo(stringResource(R.string.label_total_sisa), uiState.totalSisa.formatRupiah())
                     DaftarTagihanSisa(uiState.tagihan, statusTagihan = uiState.statusTagihan)
+                }
+            }
+        }
+
+        if (uiState.bisaCatatPembayaran) {
+            Button(
+                onClick = onCatatPembayaran,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Dimens.UkuranSentuhMinimum),
+            ) { Text(stringResource(R.string.aksi_catat_pembayaran)) }
+        }
+
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil),
+                modifier = Modifier.padding(Dimens.Jarak),
+            ) {
+                Text(stringResource(R.string.bagian_riwayat_pembayaran), style = MaterialTheme.typography.titleMedium)
+                if (uiState.riwayatPembayaran.isEmpty()) {
+                    Text(stringResource(R.string.belum_ada_pembayaran), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    DaftarRiwayatPembayaran(uiState.riwayatPembayaran)
                 }
             }
         }
@@ -243,6 +273,7 @@ private fun DetailPenghuniKeluarPreview() {
             ),
             onKembali = {},
             onCheckOut = {},
+            onCatatPembayaran = {},
         )
     }
 }

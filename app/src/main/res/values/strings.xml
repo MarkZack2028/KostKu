@@ -127,4 +127,25 @@
     <string name="aksi_buat_tagihan_debug">Buat Tagihan Sekarang (khusus debug)</string>
     <string name="nama_dan_kamar">%1$s · Kamar %2$s</string>
     <string name="tagihan_dibayar_sisa">Dibayar %1$s · Sisa %2$s</string>
+
+    <!-- F-03 Pencatatan pembayaran -->
+    <string name="aksi_catat_pembayaran">Catat Pembayaran</string>
+    <string name="aksi_simpan_pembayaran">Simpan Pembayaran</string>
+    <string name="bagian_pilih_tagihan">Pilih tagihan yang dibayar</string>
+    <string name="bagian_riwayat_pembayaran">Riwayat pembayaran</string>
+    <string name="belum_ada_pembayaran">Belum ada pembayaran.</string>
+    <string name="tidak_ada_tagihan_belum_lunas">Tidak ada tagihan yang belum lunas.</string>
+    <string name="label_total_sisa_dipilih">Total sisa tagihan dipilih</string>
+    <string name="label_nominal_pembayaran">Nominal pembayaran</string>
+    <string name="label_tanggal_bayar">Tanggal bayar</string>
+    <string name="label_metode_pembayaran">Metode pembayaran</string>
+    <string name="metode_tunai">Tunai</string>
+    <string name="metode_transfer">Transfer</string>
+    <string name="prefiks_rupiah">Rp</string>
+    <string name="bantuan_nominal">Maksimal %1$s (total sisa tagihan yang dipilih)</string>
+    <string name="riwayat_tanggal_metode">%1$s · %2$s</string>
+    <string name="galat_tagihan_belum_dipilih">Pilih minimal satu tagihan.</string>
+    <string name="galat_nominal_tidak_positif">Nominal harus lebih dari nol.</string>
+    <string name="galat_nominal_melebihi_sisa">Nominal melebihi sisa tagihan.</string>
+    <string name="galat_tanggal_bayar_kosong">Tanggal bayar wajib diisi.</string>
 </resources>
