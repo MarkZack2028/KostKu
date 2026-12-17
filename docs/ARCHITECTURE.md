@@ -342,6 +342,34 @@ classDiagram
     KamarListViewModel --> HitungStatusTagihan
     DetailPenghuniViewModel --> HitungStatusTagihan
     HitungStatusTagihan ..> StatusTagihan
+
+    %% F-11 Pembuatan tagihan otomatis
+    class BuatTagihanBerkala {
+        +invoke(hariIni) HasilBuatTagihan
+        +tanggalPembuatan(periode, tanggalJatuhTempo, hariSebelum)$ LocalDate
+        +periodeYangSudahWaktunya(penghuni, hariIni, hariSebelum)$ List~YearMonth~
+    }
+    class HasilBuatTagihan {
+        +tagihanBaru List~Tagihan~
+        +jumlahDibuat Int
+    }
+    class TagihanBerkalaWorker {
+        +doWork() Result
+    }
+    class PenjadwalTagihanBerkala {
+        +jadwalkanBerkala()
+        +jalankanSekarang()
+    }
+    CoroutineWorker <|-- TagihanBerkalaWorker
+    BuatTagihanBerkala --> PenghuniRepository
+    BuatTagihanBerkala --> TagihanRepository
+    BuatTagihanBerkala --> SettingsRepository
+    BuatTagihanBerkala --> TransactionRunner
+    BuatTagihanBerkala ..> HasilBuatTagihan
+    TagihanBerkalaWorker --> BuatTagihanBerkala
+    TagihanBerkalaWorker --> PenyediaTanggal
+    PenjadwalTagihanBerkala ..> TagihanBerkalaWorker
+    TagihanViewModel --> BuatTagihanBerkala
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

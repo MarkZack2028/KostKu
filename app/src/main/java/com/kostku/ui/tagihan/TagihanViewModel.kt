@@ -8,9 +8,11 @@ import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
 import com.kostku.domain.repository.SettingsRepository
 import com.kostku.domain.repository.TagihanRepository
+import com.kostku.domain.usecase.BuatTagihanBerkala
 import com.kostku.domain.usecase.HitungStatusTagihan
 import com.kostku.domain.usecase.tingkatKeparahan
 import com.kostku.ui.base.BaseViewModel
+import com.kostku.ui.base.UiEvent
 import com.kostku.util.PenyediaTanggal
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,6 +66,7 @@ class TagihanViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     private val hitungStatusTagihan: HitungStatusTagihan,
     private val penyediaTanggal: PenyediaTanggal,
+    private val buatTagihanBerkala: BuatTagihanBerkala,
 ) : BaseViewModel() {
 
     private val _filter = MutableStateFlow(FilterTagihan.SEMUA)
@@ -120,6 +123,19 @@ class TagihanViewModel @Inject constructor(
 
     fun pilihFilter(filter: FilterTagihan) {
         _filter.value = filter
+    }
+
+    /** Tombol "Buat Tagihan" untuk uji dan demo, hanya ditampilkan di build debug (keputusan D-02). */
+    fun buatTagihanSekarang() {
+        launchSafely {
+            val hasil = buatTagihanBerkala(penyediaTanggal.hariIni())
+            val pesan = if (hasil.jumlahDibuat == 0) {
+                "Tidak ada tagihan baru. Semua tagihan periode berjalan sudah ada."
+            } else {
+                "${hasil.jumlahDibuat} tagihan baru dibuat."
+            }
+            kirimEvent(UiEvent.TampilkanPesan(pesan))
+        }
     }
 }
 
