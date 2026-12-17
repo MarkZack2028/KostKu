@@ -124,6 +124,7 @@
     <string name="tagihan_tidak_cocok">Tidak ada tagihan yang cocok dengan filter ini.</string>
     <string name="tagihan_kosong_judul">Belum ada tagihan</string>
     <string name="tagihan_kosong_isi">Tagihan pertama dibuat otomatis saat penghuni check-in, lalu tagihan berikutnya setiap bulan.</string>
+    <string name="aksi_buat_tagihan_debug">Buat Tagihan Sekarang (khusus debug)</string>
     <string name="nama_dan_kamar">%1$s · Kamar %2$s</string>
     <string name="tagihan_dibayar_sisa">Dibayar %1$s · Sisa %2$s</string>
 </resources>

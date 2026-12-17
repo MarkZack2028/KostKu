@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -18,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kostku.BuildConfig
 import com.kostku.R
 import com.kostku.domain.model.FilterTagihan
 import com.kostku.domain.model.StatusTagihan
@@ -70,6 +73,7 @@ fun TagihanScreen(
         snackbarHostState = snackbarHostState,
         onFilterDipilih = viewModel::pilihFilter,
         onPilihPenghuni = onPilihPenghuni,
+        onBuatTagihan = viewModel::buatTagihanSekarang,
     )
 }
 
@@ -79,8 +83,10 @@ fun TagihanContent(
     uiState: TagihanUiState,
     onFilterDipilih: (FilterTagihan) -> Unit,
     onPilihPenghuni: (Long) -> Unit,
+    onBuatTagihan: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    tampilkanTombolBuat: Boolean = BuildConfig.DEBUG,
 ) {
     Scaffold(
         modifier = modifier,
@@ -95,7 +101,7 @@ fun TagihanContent(
         ) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                !uiState.adaTagihan -> TagihanKosong()
+                !uiState.adaTagihan -> TagihanKosong(tampilkanTombolBuat, onBuatTagihan)
                 else -> LazyColumn(
                     contentPadding = PaddingValues(Dimens.MarginLayar),
                     verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil),
@@ -103,6 +109,9 @@ fun TagihanContent(
                 ) {
                     item { RingkasanTagihan(uiState) }
                     item { ChipFilter(uiState, onFilterDipilih) }
+                    if (tampilkanTombolBuat) {
+                        item { TombolBuatTagihan(onBuatTagihan) }
+                    }
                     if (uiState.daftar.isEmpty()) {
                         item {
                             Text(
@@ -152,6 +161,16 @@ private fun ChipFilter(uiState: TagihanUiState, onFilterDipilih: (FilterTagihan)
 }
 
 @Composable
+private fun TombolBuatTagihan(onBuatTagihan: () -> Unit) {
+    OutlinedButton(
+        onClick = onBuatTagihan,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.UkuranSentuhMinimum),
+    ) { Text(stringResource(R.string.aksi_buat_tagihan_debug)) }
+}
+
+@Composable
 private fun KartuTagihan(item: TagihanItemUi, onClick: () -> Unit) {
     Card(
         modifier = Modifier
@@ -192,7 +211,7 @@ private fun KartuTagihan(item: TagihanItemUi, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TagihanKosong() {
+private fun TagihanKosong(tampilkanTombolBuat: Boolean, onBuatTagihan: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.Jarak, Alignment.CenterVertically),
@@ -206,6 +225,7 @@ private fun TagihanKosong() {
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
+        if (tampilkanTombolBuat) TombolBuatTagihan(onBuatTagihan)
     }
 }
 
@@ -235,6 +255,8 @@ private fun TagihanPreview() {
             ),
             onFilterDipilih = {},
             onPilihPenghuni = {},
+            onBuatTagihan = {},
+            tampilkanTombolBuat = true,
         )
     }
 }

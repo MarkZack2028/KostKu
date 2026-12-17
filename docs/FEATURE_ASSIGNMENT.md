@@ -113,5 +113,5 @@ Isi nama dan perbarui status. Status: `Belum` → `Dikerjakan` → `Selesai` (se
 | F-08 | Aulia Fakhirah Hendraini | `feature/F-08-pengaturan` | Belum | |
 | F-09 | Annisa Ramadhani | `feature/F-09-ekspor-csv` | Belum | |
 | F-10 | Anjalin Aida Faza | `feature/F-10-backup-restore` | Belum | |
-| F-11 | Dzakki Naufal Hanif | `feature/F-11-tagihan-otomatis` | Belum | |
+| F-11 | Dzakki Naufal Hanif | `feature/F-11-tagihan-otomatis` | Dikerjakan | [F-11-pembuatan-tagihan-otomatis.md](features/F-11-pembuatan-tagihan-otomatis.md) |
 | F-12 | Niko Aditya Alansyah | `feature/F-12-whatsapp` | Belum | |
