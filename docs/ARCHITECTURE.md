@@ -370,6 +370,41 @@ classDiagram
     TagihanBerkalaWorker --> PenyediaTanggal
     PenjadwalTagihanBerkala ..> TagihanBerkalaWorker
     TagihanViewModel --> BuatTagihanBerkala
+
+    %% F-03 Pencatatan pembayaran
+    class CatatPembayaran {
+        +invoke(penghuniId, tagihanDipilih, nominal, tanggalBayar, metode) HasilCatatPembayaran
+        +validasi(dipilih, nominal, tanggalBayar)$ GalatPembayaran
+        +alokasikan(dipilih, nominal)$ List~AlokasiPembayaran~
+    }
+    class GalatPembayaran {
+        <<enumeration>>
+        TAGIHAN_BELUM_DIPILIH
+        NOMINAL_TIDAK_POSITIF
+        NOMINAL_MELEBIHI_SISA
+        TANGGAL_BAYAR_KOSONG
+    }
+    class HasilCatatPembayaran {
+        <<sealed>>
+    }
+    class CatatPembayaranViewModel {
+        +uiState StateFlow~CatatPembayaranUiState~
+        +pilihTagihan(id)
+        +ubahNominal(nilai)
+        +simpan()
+    }
+    class CatatPembayaranUiState
+    HasilCatatPembayaran <|-- Berhasil
+    HasilCatatPembayaran <|-- Gagal
+    BaseViewModel <|-- CatatPembayaranViewModel
+    CatatPembayaran --> TagihanRepository
+    CatatPembayaran --> PembayaranRepository
+    CatatPembayaran --> TransactionRunner
+    CatatPembayaran ..> GalatPembayaran
+    CatatPembayaran ..> HasilCatatPembayaran
+    CatatPembayaranViewModel --> CatatPembayaran
+    CatatPembayaranViewModel ..> CatatPembayaranUiState
+    DetailPenghuniViewModel --> PembayaranRepository
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

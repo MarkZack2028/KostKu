@@ -17,6 +17,7 @@ import com.kostku.ui.components.PlaceholderScreen
 import com.kostku.ui.kamar.DetailKamarScreen
 import com.kostku.ui.kamar.FormKamarScreen
 import com.kostku.ui.kamar.KamarListScreen
+import com.kostku.ui.pembayaran.CatatPembayaranScreen
 import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
@@ -115,6 +116,7 @@ fun KostKuNavHost(
             DetailPenghuniScreen(
                 onKembali = { navController.popBackStack() },
                 onCheckOut = { penghuniId -> navController.navigate(Screen.CheckOut.buatRute(penghuniId)) },
+                onCatatPembayaran = { penghuniId -> navController.navigate(Screen.CatatPembayaran.buatRute(penghuniId)) },
                 pesanMasuk = pesan,
                 onPesanDitampilkan = { entry.hapusPesanMasuk() },
             )
@@ -123,7 +125,10 @@ fun KostKuNavHost(
             route = Screen.CatatPembayaran.route,
             arguments = listOf(navArgument(Screen.CatatPembayaran.ARG_PENGHUNI_ID) { type = NavType.LongType }),
         ) {
-            PlaceholderScreen(stringResource(R.string.judul_catat_pembayaran), "F-03")
+            CatatPembayaranScreen(
+                onKembali = { navController.popBackStack() },
+                onSelesai = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
+            )
         }
         composable(
             route = Screen.DetailPembayaran.route,
