@@ -30,4 +30,13 @@ interface KamarDao {
 
     @Query("DELETE FROM kamar WHERE id = :id")
     suspend fun hapus(id: Long)
+
+    @Query("SELECT * FROM kamar ORDER BY id")
+    suspend fun getSemuaEntity(): List<KamarEntity>
+
+    @Query("DELETE FROM kamar")
+    suspend fun hapusSemua()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSemua(list: List<KamarEntity>)
 }

@@ -2,6 +2,7 @@ package com.kostku.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.kostku.data.local.entity.AlokasiPembayaranEntity
@@ -51,4 +52,13 @@ interface PembayaranDao {
         insertAlokasi(alokasi.map { it.copy(pembayaranId = pembayaranId) })
         return pembayaranId
     }
+
+    @Query("SELECT * FROM pembayaran ORDER BY id")
+    suspend fun getSemuaEntity(): List<PembayaranEntity>
+
+    @Query("DELETE FROM pembayaran")
+    suspend fun hapusSemua()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSemua(list: List<PembayaranEntity>)
 }

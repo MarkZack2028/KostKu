@@ -29,4 +29,13 @@ interface TagihanDao {
 
     @Update
     suspend fun update(tagihan: TagihanEntity)
+
+    @Query("SELECT * FROM tagihan ORDER BY id")
+    suspend fun getSemuaEntity(): List<TagihanEntity>
+
+    @Query("DELETE FROM tagihan")
+    suspend fun hapusSemua()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSemua(list: List<TagihanEntity>)
 }

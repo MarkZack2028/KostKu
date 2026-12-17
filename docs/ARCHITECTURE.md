@@ -405,6 +405,54 @@ classDiagram
     CatatPembayaranViewModel --> CatatPembayaran
     CatatPembayaranViewModel ..> CatatPembayaranUiState
     DetailPenghuniViewModel --> PembayaranRepository
+
+    %% F-10 Backup dan Restore JSON
+    class BackupRepository {
+        <<interface>>
+        +ambilDataBackup() BackupData
+        +pulihkanData(backupData)
+    }
+    class BackupRepositoryImpl
+    class FakeBackupRepository
+    BackupRepository <|.. BackupRepositoryImpl
+    BackupRepository <|.. FakeBackupRepository
+
+    class BackupData
+    class EksporBackupJson {
+        +invoke() HasilBackup
+    }
+    class ImporBackupJson {
+        +invoke(jsonContent) HasilRestore
+    }
+    class BackupJsonSerializer {
+        <<object>>
+        +serialize(backupData)$ String
+        +deserialize(jsonString)$ BackupData
+    }
+    class HasilBackup { <<sealed>> }
+    class HasilRestore { <<sealed>> }
+
+    EksporBackupJson --> BackupRepository
+    EksporBackupJson ..> BackupJsonSerializer
+    EksporBackupJson ..> HasilBackup
+    ImporBackupJson --> BackupRepository
+    ImporBackupJson ..> BackupJsonSerializer
+    ImporBackupJson ..> HasilRestore
+    BackupRepositoryImpl --> KostDatabase
+    BackupRepositoryImpl --> SettingsRepository
+    BackupRepositoryImpl --> TransactionRunner
+
+    class BackupViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~BackupUiState~
+        +mulaiEkspor(onBerhasilEkspor)
+        +pilihBerkasRestore(kontenJson, namaBerkas)
+        +konfirmasiRestore()
+        +batalkanKonfirmasi()
+    }
+    BaseViewModel <|-- BackupViewModel
+    BackupViewModel --> EksporBackupJson
+    BackupViewModel --> ImporBackupJson
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.
