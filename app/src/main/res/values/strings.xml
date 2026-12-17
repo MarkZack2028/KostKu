@@ -108,4 +108,22 @@
     <string name="tagihan_nominal_jatuh_tempo">%1$s · jatuh tempo %2$s</string>
     <string name="tagihan_sisa">Sisa %1$s</string>
     <string name="tagihan_tanpa_sisa">Tanpa sisa</string>
+
+    <!-- F-04 Pemantauan tunggakan -->
+    <string name="judul_tagihan">Tagihan</string>
+    <string name="status_tagihan_lunas">LUNAS</string>
+    <string name="status_tagihan_belum">BELUM</string>
+    <string name="status_tagihan_menunggak">MENUNGGAK</string>
+    <string name="status_tagihan_jatuh_tempo">JATUH TEMPO</string>
+    <string name="filter_tagihan_semua">Semua (%1$d)</string>
+    <string name="filter_tagihan_akan_jatuh_tempo">Akan Jatuh Tempo (%1$d)</string>
+    <string name="filter_tagihan_belum_bayar">Belum Bayar (%1$d)</string>
+    <string name="filter_tagihan_menunggak">Menunggak (%1$d)</string>
+    <string name="filter_tagihan_lunas">Lunas (%1$d)</string>
+    <string name="label_jumlah_menunggak">Tagihan menunggak</string>
+    <string name="tagihan_tidak_cocok">Tidak ada tagihan yang cocok dengan filter ini.</string>
+    <string name="tagihan_kosong_judul">Belum ada tagihan</string>
+    <string name="tagihan_kosong_isi">Tagihan pertama dibuat otomatis saat penghuni check-in, lalu tagihan berikutnya setiap bulan.</string>
+    <string name="nama_dan_kamar">%1$s · Kamar %2$s</string>
+    <string name="tagihan_dibayar_sisa">Dibayar %1$s · Sisa %2$s</string>
 </resources>

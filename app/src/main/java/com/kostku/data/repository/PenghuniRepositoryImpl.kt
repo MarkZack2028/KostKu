@@ -16,6 +16,9 @@ class PenghuniRepositoryImpl @Inject constructor(
     override fun observePenghuniAktif(): Flow<List<Penghuni>> =
         dao.observeAktif().map { daftar -> daftar.map { it.toDomain() } }
 
+    override fun observeSemuaPenghuni(): Flow<List<Penghuni>> =
+        dao.observeSemua().map { daftar -> daftar.map { it.toDomain() } }
+
     override fun observeRiwayatByKamar(kamarId: Long): Flow<List<Penghuni>> =
         dao.observeByKamar(kamarId).map { daftar -> daftar.map { it.toDomain() } }
 

@@ -44,6 +44,7 @@ import com.kostku.R
 import com.kostku.domain.model.FilterKamar
 import com.kostku.domain.model.StatusKamar
 import com.kostku.ui.base.UiEvent
+import com.kostku.ui.tagihan.StatusTagihanBadge
 import com.kostku.ui.theme.Dimens
 import com.kostku.ui.theme.KostKuTheme
 import com.kostku.util.formatRupiah
@@ -217,7 +218,10 @@ private fun KartuKamar(item: KamarItemUi, onClick: () -> Unit, modifier: Modifie
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            StatusKamarBadge(status = item.status)
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Dimens.JarakMini)) {
+                StatusKamarBadge(status = item.status)
+                item.statusTagihanTerburuk?.let { StatusTagihanBadge(status = it) }
+            }
         }
     }
 }

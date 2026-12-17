@@ -315,6 +315,33 @@ classDiagram
     CheckOutViewModel --> CheckOutPenghuni
     CheckOutViewModel ..> TagihanDenganSisa
     DetailPenghuniViewModel ..> TagihanDenganSisa
+
+    %% F-04 Pemantauan tunggakan
+    class PenyediaTanggal {
+        <<interface>>
+        +hariIni() LocalDate
+    }
+    PenyediaTanggal <|.. PenyediaTanggalSistem
+    PenyediaTanggal <|.. FakePenyediaTanggal
+    class HitungStatusTagihan {
+        +invoke(TagihanDenganSisa, hariIni) StatusTagihan
+        +akanJatuhTempo(item, hariIni, hariSebelum) Boolean
+        +statusTerburuk(daftar, hariIni) StatusTagihan?
+    }
+    class FilterTagihan { <<enumeration>> }
+    class StatusTagihan { <<enumeration>> }
+    class TagihanViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~TagihanUiState~
+        +pilihFilter(filter)
+    }
+    BaseViewModel <|-- TagihanViewModel
+    TagihanViewModel --> HitungStatusTagihan
+    TagihanViewModel --> PenyediaTanggal
+    TagihanViewModel ..> FilterTagihan
+    KamarListViewModel --> HitungStatusTagihan
+    DetailPenghuniViewModel --> HitungStatusTagihan
+    HitungStatusTagihan ..> StatusTagihan
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

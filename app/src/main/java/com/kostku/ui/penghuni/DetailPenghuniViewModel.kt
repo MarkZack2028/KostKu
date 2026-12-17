@@ -2,6 +2,7 @@ package com.kostku.ui.penghuni
 
 import androidx.lifecycle.SavedStateHandle
 import com.kostku.domain.model.Penghuni
+import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.model.TagihanDenganSisa
 import com.kostku.domain.model.denganSisa
 import com.kostku.domain.model.totalSisa
@@ -9,8 +10,10 @@ import com.kostku.domain.repository.KamarRepository
 import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
 import com.kostku.domain.repository.TagihanRepository
+import com.kostku.domain.usecase.HitungStatusTagihan
 import com.kostku.ui.base.BaseViewModel
 import com.kostku.ui.navigation.Screen
+import com.kostku.util.PenyediaTanggal
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +32,8 @@ data class DetailPenghuniUiState(
     val nomorKamar: String? = null,
     /** Semua tagihan penghuni, urut dari periode tertua, termasuk setelah check-out (BR-04, FR-34). */
     val tagihan: List<TagihanDenganSisa> = emptyList(),
+    /** Status BR-07 per id tagihan (F-04), dihitung dari sisa dan tanggal hari ini. */
+    val statusTagihan: Map<Long, StatusTagihan> = emptyMap(),
 ) {
     val totalSisa: Long get() = tagihan.totalSisa()
 }
@@ -36,7 +41,7 @@ data class DetailPenghuniUiState(
 /**
  * Layar 6 Detail Penghuni: informasi penghuni dan daftar tagihan beserta sisanya.
  * Tagihan penghuni yang sudah check-out tetap tampil di sini (UC-06 langkah 11).
- * Badge status (F-04) dan riwayat pembayaran (F-03) ditambahkan pemilik fitur masing-masing.
+ * Badge status dihitung `HitungStatusTagihan` (F-04). Riwayat pembayaran (F-03) ditambahkan pemilik fitur itu.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -46,6 +51,8 @@ class DetailPenghuniViewModel @Inject constructor(
     kamarRepository: KamarRepository,
     tagihanRepository: TagihanRepository,
     pembayaranRepository: PembayaranRepository,
+    private val hitungStatusTagihan: HitungStatusTagihan,
+    private val penyediaTanggal: PenyediaTanggal,
 ) : BaseViewModel() {
 
     private val penghuniId: Long = requireNotNull(savedStateHandle.get<Long>(Screen.DetailPenghuni.ARG_PENGHUNI_ID)) {
@@ -68,7 +75,14 @@ class DetailPenghuniViewModel @Inject constructor(
 
         launchSafely(onError = { _uiState.update { it.copy(isLoading = false) } }) {
             combine(penghuniFlow, nomorKamarFlow, tagihanFlow) { penghuni, nomorKamar, tagihan ->
-                DetailPenghuniUiState(isLoading = false, penghuni = penghuni, nomorKamar = nomorKamar, tagihan = tagihan)
+                val hariIni = penyediaTanggal.hariIni()
+                DetailPenghuniUiState(
+                    isLoading = false,
+                    penghuni = penghuni,
+                    nomorKamar = nomorKamar,
+                    tagihan = tagihan,
+                    statusTagihan = tagihan.associate { it.tagihan.id to hitungStatusTagihan(it, hariIni) },
+                )
             }.collect { state -> _uiState.value = state }
         }
     }

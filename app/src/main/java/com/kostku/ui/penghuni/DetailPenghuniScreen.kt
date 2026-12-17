@@ -38,6 +38,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kostku.R
 import com.kostku.domain.model.Penghuni
+import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.model.Tagihan
 import com.kostku.domain.model.TagihanDenganSisa
 import com.kostku.ui.base.UiEvent
@@ -183,7 +184,7 @@ private fun IsiDetailPenghuni(
                     Text(stringResource(R.string.belum_ada_tagihan), style = MaterialTheme.typography.bodyMedium)
                 } else {
                     BarisInfo(stringResource(R.string.label_total_sisa), uiState.totalSisa.formatRupiah())
-                    DaftarTagihanSisa(uiState.tagihan)
+                    DaftarTagihanSisa(uiState.tagihan, statusTagihan = uiState.statusTagihan)
                 }
             }
         }
@@ -238,6 +239,7 @@ private fun DetailPenghuniKeluarPreview() {
                         totalDibayar = 0,
                     ),
                 ),
+                statusTagihan = mapOf(1L to StatusTagihan.LUNAS, 3L to StatusTagihan.MENUNGGAK),
             ),
             onKembali = {},
             onCheckOut = {},

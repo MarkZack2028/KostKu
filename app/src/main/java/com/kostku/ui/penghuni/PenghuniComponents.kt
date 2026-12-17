@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,9 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.kostku.R
+import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.model.TagihanDenganSisa
 import com.kostku.domain.usecase.GalatCheckIn
 import com.kostku.domain.usecase.GalatCheckOut
+import com.kostku.ui.tagihan.StatusTagihanBadge
 import com.kostku.ui.theme.Dimens
 import com.kostku.util.formatPeriode
 import com.kostku.util.formatRupiah
@@ -45,13 +48,14 @@ internal fun GalatCheckOut.teks(): String = stringResource(
 )
 
 /**
- * Daftar tagihan dengan nominal dan sisanya. Badge status BR-07 ditambahkan F-04 nanti;
- * di sini hanya angka sisa (UC-06 langkah 4).
+ * Daftar tagihan dengan nominal dan sisanya (UC-06 langkah 4). Jika [statusTagihan] (dari
+ * `HitungStatusTagihan`, F-04) memuat id tagihan, badge BR-07 ikut ditampilkan.
  */
 @Composable
 internal fun DaftarTagihanSisa(
     daftar: List<TagihanDenganSisa>,
     modifier: Modifier = Modifier,
+    statusTagihan: Map<Long, StatusTagihan> = emptyMap(),
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil), modifier = modifier) {
         daftar.forEachIndexed { indeks, item ->
@@ -68,6 +72,9 @@ internal fun DaftarTagihanSisa(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                statusTagihan[item.tagihan.id]?.let { status ->
+                    StatusTagihanBadge(status = status, modifier = Modifier.padding(end = Dimens.JarakKecil))
                 }
                 Text(
                     text = if (item.belumLunas) {
