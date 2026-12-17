@@ -1,9 +1,14 @@
 package com.kostku
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import com.kostku.ui.KostKuRoot
 import com.kostku.ui.theme.KostKuTheme
 import com.kostku.worker.PenjadwalTagihanBerkala
@@ -15,12 +20,27 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var penjadwalTagihanBerkala: PenjadwalTagihanBerkala
 
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        // Handle permission result gracefully without crashing if denied
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+
+        val navigateTo = intent?.getStringExtra("navigate_to")
+
         setContent {
             KostKuTheme {
-                KostKuRoot()
+                KostKuRoot(intentNavTo = navigateTo)
             }
         }
     }

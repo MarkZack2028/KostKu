@@ -8,6 +8,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,6 +18,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kostku.ui.navigation.KostKuNavHost
+import com.kostku.ui.navigation.Screen
 import com.kostku.ui.navigation.TabUtama
 
 /** Kerangka aplikasi: Scaffold dengan bottom navigation yang hanya tampil di tab utama. */
@@ -24,10 +26,21 @@ import com.kostku.ui.navigation.TabUtama
 fun KostKuRoot(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    intentNavTo: String? = null,
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destinasi = backStackEntry?.destination
     val tampilkanBottomBar = destinasi?.route in TabUtama.semuaRute
+
+    LaunchedEffect(intentNavTo) {
+        if (intentNavTo == "tagihan") {
+            navController.navigate(Screen.Tagihan.route) {
+                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
