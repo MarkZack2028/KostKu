@@ -148,4 +148,16 @@
     <string name="galat_nominal_tidak_positif">Nominal harus lebih dari nol.</string>
     <string name="galat_nominal_melebihi_sisa">Nominal melebihi sisa tagihan.</string>
     <string name="galat_tanggal_bayar_kosong">Tanggal bayar wajib diisi.</string>
+
+    <!-- F-10 Backup dan Restore -->
+    <string name="cadangkan_data_judul">Cadangkan Data (JSON)</string>
+    <string name="cadangkan_data_deskripsi">Ekspor seluruh data kamar, penghuni, tagihan, pembayaran, dan pengaturan ke berkas JSON untuk disimpan atau dipindahkan ke perangkat lain.</string>
+    <string name="pulihkan_data_judul">Pulihkan Data (JSON)</string>
+    <string name="pulihkan_data_deskripsi">Impor berkas JSON backup untuk memulihkan seluruh data. Data di perangkat ini akan digantikan oleh isi berkas backup.</string>
+    <string name="aksi_cadangkan_data">Cadangkan Data</string>
+    <string name="aksi_pulihkan_data">Pulihkan Data</string>
+    <string name="dialog_konfirmasi_restore_judul">Konfirmasi Pemulihan Data</string>
+    <string name="dialog_konfirmasi_restore_isi">Pemulihan data akan MENIMPA seluruh data kamar, penghuni, tagihan, pembayaran, dan pengaturan yang ada di aplikasi ini. Apakah Anda yakin ingin melanjutkan?</string>
+    <string name="dialog_konfirmasi_restore_tombol">Pulihkan Sekarang</string>
+    <string name="memproses_backup">Sedang memproses...</string>
 </resources>

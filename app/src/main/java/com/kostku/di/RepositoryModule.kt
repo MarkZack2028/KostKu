@@ -2,10 +2,12 @@ package com.kostku.di
 
 import com.kostku.data.local.RoomTransactionRunner
 import com.kostku.data.preferences.SettingsDataStore
+import com.kostku.data.repository.BackupRepositoryImpl
 import com.kostku.data.repository.KamarRepositoryImpl
 import com.kostku.data.repository.PembayaranRepositoryImpl
 import com.kostku.data.repository.PenghuniRepositoryImpl
 import com.kostku.data.repository.TagihanRepositoryImpl
+import com.kostku.domain.repository.BackupRepository
 import com.kostku.domain.repository.KamarRepository
 import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
@@ -45,4 +47,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTransactionRunner(impl: RoomTransactionRunner): TransactionRunner
+
+    @Binds
+    @Singleton
+    abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
 }

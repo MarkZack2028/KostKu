@@ -2,6 +2,7 @@ package com.kostku.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.kostku.data.local.entity.PenghuniEntity
@@ -29,4 +30,13 @@ interface PenghuniDao {
 
     @Update
     suspend fun update(penghuni: PenghuniEntity)
+
+    @Query("SELECT * FROM penghuni ORDER BY id")
+    suspend fun getSemuaEntity(): List<PenghuniEntity>
+
+    @Query("DELETE FROM penghuni")
+    suspend fun hapusSemua()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSemua(list: List<PenghuniEntity>)
 }

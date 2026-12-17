@@ -64,3 +64,4 @@ Keputusan ini memengaruhi skema Room, enum, dan struktur proyek. Kalau diubah se
 |---|---|---|---|---|
 | 2026-12-15 | Q-01 sampai Q-12, D-01 sampai D-13, T-01 sampai T-03 | Lihat kolom Keputusan di §1 dan §2 | Alasan singkat tercantum di kolom Keputusan | _(belum diisi)_ |
 | 2026-12-15 | Q-13, Q-14 | Lihat kolom Keputusan di §2 | Diputuskan pemilik F-02 saat implementasi; Q-13 perlu dikabarkan ke pemilik F-11 | Niko Aditya Alansyah |
+| 2027-02-20 | T-04 (F-10) | Backup/Restore Data JSON | 1. Foto bukti pembayaran dicadangkan sebagai `fotoPath`. 2. DataStore `Pengaturan` ikut dicadangkan. 3. Restore dilakukan secara atomik (hapus anak->induk, isi induk->anak, pertahankan ID) dalam transaksi `TransactionRunner` setelah validasi JSON lengkap. 4. `org.json:json` ditambahkan khusus sebagai `testImplementation`. | Anjalin Aida Faza |
