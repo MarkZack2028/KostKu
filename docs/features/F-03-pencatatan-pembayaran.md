@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Pemilik | Dzakki Naufal Hanif |
-| Branch / PR | `feature/F-03-pembayaran` / (tautan PR menyusul) |
-| Status | Dikerjakan |
-| Tanggal selesai | 2026-12-17 (kode dan tes otomatis; uji manual belum) |
+| Branch / PR | `feature/F-03-pembayaran` / PR #8 (merged) |
+| Status | Selesai |
+| Tanggal selesai | 2026-12-17 (kode, tes otomatis, dan uji manual) |
 
 ## 1. Ringkasan
 
@@ -98,17 +98,22 @@ File bersama yang diubah: `KostKuNavHost` (satu rute dan satu parameter navigasi
 | tagihan tidak dipilih, milik penghuni lain, sudah lunas, tanggal kosong | Semua ditolak tanpa data tersimpan |
 | `CatatPembayaranViewModelTest` (7) | Pilihan awal, SC-06 lewat ViewModel, galat SC-07, filter angka, metode tersimpan |
 
-**Manual** (isi setelah dijalankan)
+**Manual** (dijalankan pada build debug di emulator Medium Phone API 37 oleh Dzakki, 17 Desember 2026)
+
+Data uji: sama dengan uji F-04 dan F-11. Rina (Kamar A1) dan Andi (A3) masuk 1 Oktober 2026 dengan jatuh tempo 5; Dimas (A2) masuk 1 Desember 2026 dengan jatuh tempo 28; Tono (A4) masuk 1 Desember 2026 dengan jatuh tempo 5. Semua bertarif Rp800.000 dan tagihannya dibuat otomatis oleh F-11.
 
 | Skenario | Langkah | Hasil yang diharapkan | Lulus? |
 |---|---|---|---|
-| SC-04 | Detail Rina, Catat Pembayaran, pilih Februari, nominal Rp800.000, Transfer, Simpan | Kembali ke Detail Rina, snackbar sukses, Februari LUNAS, sisa Rp0, riwayat satu baris | ☐ |
-| SC-05 | Dimas, bayar Rp400.000; lihat tab Tagihan; majukan tanggal ke 16 Feb; bayar sisa Rp400.000 | BELUM sisa Rp400.000, lalu MENUNGGAK, lalu LUNAS; riwayat dua baris | ☐ |
-| SC-06 | Andi, centang tiga tagihan, nominal Rp2.400.000, Simpan | Total sisa Rp2.400.000 tampil; semua LUNAS; riwayat satu baris Rp2.400.000 | ☐ |
-| SC-06 turunan | Andi, tiga tagihan, nominal Rp1.200.000 | Januari lunas, Februari sisa Rp400.000, Maret sisa Rp800.000 | ☐ |
-| SC-07 | Tagihan sisa Rp300.000, nominal Rp500.000 lalu kosong | Pesan "Nominal melebihi sisa tagihan." lalu "Nominal harus lebih dari nol."; riwayat tidak bertambah | ☐ |
-| BR-04 | Check-out penghuni yang masih menunggak, buka detailnya, Catat Pembayaran | Form terbuka dan pembayaran tersimpan | ☐ |
-| UI | Putar layar, centang tagihan, ubah tanggal bayar | Isian tidak hilang saat layar diputar | ☐ |
+| SC-04 | Detail Dimas, Catat Pembayaran, tagihan Desember, nominal Rp800.000, Transfer, Simpan | Kembali ke Detail Dimas dengan snackbar sukses. Tagihan LUNAS, tombol Catat Pembayaran hilang, riwayat satu baris, badge Kamar A2 ikut berubah | ☑ |
+| SC-05 | Rina, bayar Rp400.000 pada tagihan Oktober, lalu bayar Rp400.000 lagi | Sisa Oktober Rp400.000 dan status tetap MENUNGGAK; setelah pembayaran kedua Oktober LUNAS, riwayat dua baris | ☑ |
+| SC-06 | Andi, centang Oktober, November, dan Desember, nominal terisi Rp2.400.000, Simpan | Satu baris riwayat Rp2.400.000, ketiga tagihan LUNAS | ☑ |
+| SC-06 (turunan) | Rina, centang November dan Desember, nominal Rp1.200.000 | November lunas, Desember sisa Rp400.000 | ☑ |
+| SC-07 | Tono, bayar Rp500.000 (sisa Rp300.000), lalu isi Rp500.000 sekali lagi | Pesan "Nominal melebihi sisa tagihan.", riwayat tidak bertambah | ☑ |
+| SC-07 | Kosongkan kolom nominal lalu Simpan | Pesan "Nominal harus lebih dari nol." | ☑ |
+| SC-07 (turunan) | Isi Rp300.000 lalu Simpan | Diterima, tagihan menjadi LUNAS | ☑ |
+| BR-04 / FR-34 | Tono sudah check-out. Buka detailnya, Catat Pembayaran | Form terbuka dan pembayaran tersimpan | ☑ |
+| UC-09 E | Batalkan semua centang lalu Simpan | Pesan "Pilih minimal satu tagihan." | ☑ |
+| Rotasi layar | Putar layar saat mengisi nominal | Isian tetap ada | ☑ |
 
 ## 9. Tangkapan layar
 

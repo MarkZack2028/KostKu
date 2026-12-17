@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Pemilik | Dzakki Naufal Hanif |
-| Branch / PR | `feature/F-04-tunggakan` / (tautan PR menyusul) |
-| Status | Dikerjakan |
-| Tanggal selesai | 2026-12-15 (kode dan tes otomatis; uji manual belum) |
+| Branch / PR | `feature/F-04-tunggakan` / PR #6 (merged) |
+| Status | Selesai |
+| Tanggal selesai | 2026-12-17 (kode, tes otomatis, dan uji manual) |
 
 ## 1. Ringkasan
 
@@ -93,13 +93,19 @@ File bersama yang diubah: `PenghuniRepository` (+`observeSemuaPenghuni()`), `Pen
 | `filter Akan Jatuh Tempo ...` | `HitungStatusTagihanTest` | `FilterTagihan.cocok()` |
 | semua tes lama | `KamarListViewModelTest` | Konstruktor baru ViewModel daftar kamar |
 
-**Manual**
+**Manual** (dijalankan pada build debug di emulator Medium Phone API 37 oleh Dzakki, 17 Desember 2026)
+
+Data uji: empat kamar bertarif Rp800.000. Rina (Kamar A1) dan Andi (A3) masuk 1 Oktober 2026 dengan jatuh tempo 5; Dimas (A2) masuk 1 Desember 2026 dengan jatuh tempo 28; Tono (A4) masuk 1 Desember 2026 dengan jatuh tempo 5. Tanggal perangkat 17 Desember 2026, sehingga tagihan yang jatuh temponya sudah lewat otomatis berstatus MENUNGGAK tanpa mengubah tanggal.
 
 | Skenario | Langkah | Hasil yang diharapkan | Lulus? |
 |---|---|---|---|
-| SC-05 | Tab Tagihan, tagihan Dimas jatuh tempo 15 Februari, bayar sebagian | BELUM, sisa Rp400.000; setelah 15 Februari MENUNGGAK | ☐ |
-| SC-08 | Buka Daftar Kamar pada 12 Februari 2027 | Badge Dimas BELUM, Tono dan Andi MENUNGGAK | ☐ |
-| UC-07 A1 | Pilih chip Akan Jatuh Tempo lalu Menunggak | Daftar menyesuaikan, jumlah di chip benar | ☐ |
+| BR-07 (SC-05, FR-11) | Buka tab Tagihan | Tagihan Oktober, November, dan Desember (jatuh tempo 5) milik Rina, Andi, dan Tono berstatus MENUNGGAK. Tagihan Desember Dimas (jatuh tempo 28) berstatus BELUM | ☑ |
+| SC-08 / UC-01 A1 | Buka Daftar Kamar | Badge Kamar A1 dan A3 MENUNGGAK, Kamar A2 BELUM | ☑ |
+| UC-07 A1 | Pilih chip Menunggak, Belum Bayar, Lunas, dan Semua | Daftar menyesuaikan dan jumlah di setiap chip benar | ☑ |
+| D-01, Q-10 | Ubah tanggal emulator ke 26 Desember 2026 lalu buka aplikasi | Tagihan Dimas berlabel JATUH TEMPO (H-2), tetap berstatus BELUM. Tanggal dikembalikan setelahnya | ☑ |
+| FR-29 | Buka Detail Rina | Badge per tagihan dan total sisa sesuai | ☑ |
+
+Jalur perubahan status karena pembayaran (SC-05: sisa Rp400.000 setelah bayar sebagian, lalu LUNAS) diuji di F-03 (`F03-2`) dan di unit test `HitungStatusTagihanTest` (`SC-05 ...`).
 
 ## 9. Tangkapan layar
 

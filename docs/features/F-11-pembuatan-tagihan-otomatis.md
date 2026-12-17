@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Pemilik | Dzakki Naufal Hanif |
-| Branch / PR | `feature/F-11-tagihan-otomatis` (dibuat dari `feature/F-04-tunggakan`) / (tautan PR menyusul) |
-| Status | Dikerjakan |
-| Tanggal selesai | 2026-12-15 (kode dan tes otomatis; uji manual belum) |
+| Branch / PR | `feature/F-11-tagihan-otomatis` / PR #7 (merged) |
+| Status | Selesai |
+| Tanggal selesai | 2026-12-17 (kode, tes otomatis, dan uji manual) |
 
 ## 1. Ringkasan
 
@@ -91,15 +91,19 @@ File bersama yang diubah: `KostKuApp`, `MainActivity` (inject penjadwal), `strin
 
 Worker dan penjadwal tidak punya tes otomatis (butuh pustaka work-testing); keduanya diuji manual.
 
-**Manual**
+**Manual** (dijalankan pada build debug di emulator Medium Phone API 37 oleh Dzakki, 17 Desember 2026, tanggal perangkat 17 Desember 2026)
+
+Data uji: empat kamar bertarif Rp800.000. Rina (Kamar A1) dan Andi (A3) masuk 1 Oktober 2026 dengan jatuh tempo 5; Dimas (A2) masuk 1 Desember 2026 dengan jatuh tempo 28; Tono (A4) masuk 1 Desember 2026 dengan jatuh tempo 5. Tanggal masuk dibuat di masa lalu, sehingga periode yang terlewat diuji tanpa mengubah tanggal perangkat.
 
 | Skenario | Langkah | Hasil yang diharapkan | Lulus? |
 |---|---|---|---|
-| SC-03 | Check-in penghuni (jatuh tempo X), ubah tanggal perangkat ke tanggal 1 bulan depan, buka aplikasi | Tagihan bulan depan muncul di tab Tagihan | ☐ |
-| BR-14 | Tutup dan buka aplikasi beberapa kali pada hari yang sama | Tagihan bulan itu tetap satu | ☐ |
-| D-02 | Pada build debug tekan "Buat Tagihan Sekarang" dua kali | Pertama "N tagihan baru dibuat", kedua "Tidak ada tagihan baru" | ☐ |
-| FR-33 | Check-out penghuni, majukan tanggal ke bulan depan, buka aplikasi | Tidak ada tagihan baru untuk penghuni itu | ☐ |
-| WorkManager | `adb shell dumpsys jobscheduler` atau Background Task Inspector di Android Studio | Pekerjaan `tagihan_berkala_harian` terdaftar | ☐ |
+| SC-03 (periode terlewat) | Setelah check-in keempat penghuni, tutup lalu buka aplikasi dan lihat tab Tagihan | Rina dan Andi masing-masing punya tagihan Oktober, November, dan Desember. Dimas dan Tono tetap satu tagihan (Desember). Tidak ada tagihan Januari 2027 | ☑ |
+| D-02 / BR-14 | Pada build debug tekan "Buat Tagihan Sekarang" dua kali | Pesan "Tidak ada tagihan baru..." dan jumlah tagihan tidak bertambah | ☑ |
+| BR-14 | Tutup dan buka aplikasi tiga kali | Jumlah tagihan tetap | ☑ |
+| WorkManager | Background Task Inspector di Android Studio | Pekerjaan `tagihan_berkala_harian` terdaftar | ☑ |
+| FR-33 | Check-out Tono (17 Desember 2026), lalu tekan "Buat Tagihan Sekarang" | Tidak ada tagihan baru untuk Tono | ☑ |
+
+Belum diuji secara manual: pembuatan tagihan bulan berikutnya setelah tanggal perangkat dimajukan ke tanggal 1 bulan depan (SC-03 jalur "majukan tanggal"). Logikanya dicakup `BuatTagihanBerkalaTest` (`SC-03 tagihan Februari dibuat saat siklus Februari mulai ...`).
 
 ## 9. Tangkapan layar
 
