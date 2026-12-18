@@ -118,11 +118,11 @@ Isi nama dan perbarui status. Status: `Belum` → `Dikerjakan` → `Selesai` (se
 | F-02 | Niko Aditya Alansyah | `feature/F-02-penghuni` | Dikerjakan | [F-02-manajemen-penghuni.md](features/F-02-manajemen-penghuni.md) |
 | F-03 | Dzakki Naufal Hanif | `feature/F-03-pembayaran` | Selesai | [F-03-pencatatan-pembayaran.md](features/F-03-pencatatan-pembayaran.md) |
 | F-04 | Dzakki Naufal Hanif | `feature/F-04-tunggakan` | Selesai | [F-04-pemantauan-tunggakan.md](features/F-04-pemantauan-tunggakan.md) |
-| F-05 | Anjalin Aida Faza | `feature/F-05-pengingat` | Belum | |
+| F-05 | Anjalin Aida Faza | `feature/F-05-pengingat` | Selesai | |
 | F-06 | Annisa Ramadhani | `feature/F-06-foto-bukti` | Belum | |
 | F-07 | Aulia Fakhirah Hendraini | `feature/F-07-rekap` | Belum | |
 | F-08 | Aulia Fakhirah Hendraini | `feature/F-08-pengaturan` | Belum | |
 | F-09 | Annisa Ramadhani | `feature/F-09-ekspor-csv` | Belum | |
-| F-10 | Anjalin Aida Faza | `feature/F-10-backup-restore` | Belum | |
+| F-10 | Anjalin Aida Faza | `feature/F-10-backup-restore` | Selesai | [F-10-backup-restore.md](features/F-10-backup-restore.md) |
 | F-11 | Dzakki Naufal Hanif | `feature/F-11-tagihan-otomatis` | Selesai | [F-11-pembuatan-tagihan-otomatis.md](features/F-11-pembuatan-tagihan-otomatis.md) |
 | F-12 | Niko Aditya Alansyah | `feature/F-12-whatsapp` | Belum | |
