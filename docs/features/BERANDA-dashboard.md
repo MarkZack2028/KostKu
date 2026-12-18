@@ -6,7 +6,7 @@
 |---|---|
 | Pemilik | Niko Aditya Alansyah |
 | Branch / PR | `feature/beranda-dashboard` / https://github.com/MarkZack2028/KostKu/pull/13 |
-| Status | Selesai untuk isi layar; bottom navigation belum disesuaikan dengan Figma |
+| Status | Selesai. Bottom navigation sudah memakai warna Figma; ikon tab masih sementara |
 | Tanggal selesai | 18 Desember 2026 |
 
 ## 1. Ringkasan
@@ -58,6 +58,7 @@ Tujuan tombol:
 | `ui/components/StatusBadge.kt` | `StatusBadge` | Diubah menjadi pil dengan padding sesuai desain |
 | `ui/tagihan/TagihanComponents.kt` | `StatusTagihanBadge` | Diubah memakai `MaterialTheme.kostColors` (sebelumnya memakai warna bawaan Material) |
 | `ui/navigation/KostKuNavHost.kt` | rute `Screen.Beranda`, `NavHostController.keTab` | Memasang layar menggantikan placeholder |
+| `ui/KostKuRoot.kt` | `KostKuRoot` | Warna bottom navigation sesuai Figma |
 | `res/drawable/ic_*.xml` | 13 ikon | Dari Figma `62:5`, dikonversi ke vector drawable; warna lewat `tint` |
 | `res/values/strings.xml` | `beranda_*` | Teks UI |
 | `ui/theme/Dimens.kt` | ukuran ikon, kartu, lonceng, padding | Token baru |
@@ -126,7 +127,8 @@ Belum disimpan di `docs/features/img/`.
 
 ## 10. Batasan dan catatan
 
-- **Bottom navigation belum sesuai Figma.** Masih bawaan Material (indikator pil, ikon sementara). Ikon desain untuk tab aktif Kamar, Laporan, dan Pengaturan belum terbaca dari Figma. Dikerjakan sebagai komponen terpisah.
+- **Bottom navigation.** Warna dan bentuk sudah sesuai Figma (`ui/KostKuRoot.kt`): tab aktif hijau primer tanpa indikator pil, tab lain abu sekunder, latar putih, garis atas `borderNavigasi`. Ikon masih ikon sementara dari material-icons-core, karena ikon desain untuk tab aktif Kamar, Laporan, dan Pengaturan belum terbaca dari Figma.
+- **Tema selalu terang.** `KostKuTheme` memakai `darkTheme = false` sampai F-08 menyediakan pilihan Terang/Gelap. Figma baru punya desain gelap untuk layar Pengaturan, dan warna status gelap belum terbaca, jadi mengikuti tema sistem menampilkan layar lain tanpa acuan desain (kontras buruk). Skema gelap tetap ada di `Theme.kt` untuk dipakai F-08.
 - **Sapaan dan nama kos.** Figma menulis "Selamat Pagi, Bu Sari" dan "Kos Melati". Tidak ada sumber nama pemilik di `Pengaturan`, jadi sapaan dibuat netral ("Selamat Datang"). Nama kos diambil dari `Pengaturan.namaKos` (bawaan "Kos Saya").
 - **Lonceng belum memfilter Tagihan.** Perlu argumen filter awal di `Screen.Tagihan` (file bersama).
 - **Tanggal dibaca sekali** saat ViewModel dibuat. Jika aplikasi terbuka melewati tengah malam, ringkasan baru ikut berganti setelah layar dibuat ulang.
