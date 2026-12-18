@@ -1,58 +1,73 @@
 package com.kostku.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = DarkPrimary,
+    onPrimary = Color.White,
+    primaryContainer = DarkPrimaryContainer,
+    onPrimaryContainer = DarkOnSurface,
+    background = DarkBackground,
+    onBackground = DarkOnSurface,
+    surface = DarkSurface,
+    onSurface = DarkOnSurface,
+    // 15d memakai satu warna teks (#D8E9E1) untuk semua tingkat teks.
+    onSurfaceVariant = DarkOnSurface,
+    surfaceVariant = DarkPrimaryContainer,
+    outline = DarkOutline,
+    outlineVariant = DarkOutline,
+    // Latar tombol data di 15d (#15231D), lebih gelap dari kartu.
+    surfaceContainerLow = DarkBackground,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = LightPrimary,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnSurface,
+    background = LightBackground,
+    onBackground = LightOnSurface,
+    surface = LightSurface,
+    onSurface = LightOnSurface,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    surfaceVariant = LightBackground,
+    outline = LightOutline,
+    outlineVariant = LightOutline,
+    error = LightKostKuColors.menunggak,
+    errorContainer = LightKostKuColors.menunggakContainer,
+    surfaceContainerLow = LightBackground,
 )
+
+private val LocalKostKuColors = staticCompositionLocalOf { LightKostKuColors }
+
+/** Warna status tagihan dan elemen semantik lain dari desain. */
+val MaterialTheme.kostColors: KostKuColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalKostKuColors.current
 
 @Composable
 fun KostKuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dimatikan agar warna sama di semua perangkat; token warna desain menyusul (DESIGN.md §2)
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val kostColors = if (darkTheme) DarkKostKuColors else LightKostKuColors
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(LocalKostKuColors provides kostColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = KostKuShapes,
+            content = content
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }

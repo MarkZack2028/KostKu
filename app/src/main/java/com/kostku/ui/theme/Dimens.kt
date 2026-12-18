@@ -20,6 +20,12 @@ object Dimens {
     /** Ruang kosong di akhir daftar agar item terakhir tidak tertutup floating action button. */
     val RuangBawahFab = 88.dp
 
+    /** Tebal border kartu, input, chip, dan garis pemisah. */
+    val TebalBorder = 1.dp
+
+    /** Bayangan kartu: offset 1, blur 1 (hitam 5%), lihat `KostKuColors.bayangan`. */
+    val ElevasiKartu = 1.dp
+
     /** Ukuran sentuh minimum aksesibilitas Android. */
     val UkuranSentuhMinimum = 48.dp
 }

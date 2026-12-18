@@ -1,6 +1,8 @@
 # Desain UI KostKu (ringkasan dari Figma)
 
-> **Status: DRAF TIDAK LENGKAP.** Pembacaan Figma terhenti karena kuota Figma MCP paket Starter habis (14 Desember 2026). Yang terbaca lewat konektor hanya **struktur layer** (`get_metadata`) dari 5 dari 7 bagian. Data bagian Pemantauan Tunggakan, Laporan Pemasukan, dan bagian yang hampir kosong berasal dari pembacaan terpisah yang sudah diverifikasi tim. Belum ada screenshot, `get_variable_defs`, maupun `get_design_context` yang berhasil, jadi **warna, font, radius, dan isi teks yang bernama "Text" belum diketahui**. Semua yang belum terbaca ditandai _belum terbaca_. Tidak ada yang ditebak dari gambar.
+> **Pembaruan 18 Desember 2026:** token (warna terang dan gelap, tipografi, radius, border, bayangan) dan teks layer "Text" untuk layar 1, 8, 5, dan 15d sudah terbaca; lihat §2 dan §3. Layar lain masih dibaca satu per satu saat dikerjakan.
+>
+> **Status sebelumnya: DRAF TIDAK LENGKAP.** Pembacaan Figma terhenti karena kuota Figma MCP paket Starter habis (14 Desember 2026). Yang terbaca lewat konektor hanya **struktur layer** (`get_metadata`) dari 5 dari 7 bagian. Data bagian Pemantauan Tunggakan, Laporan Pemasukan, dan bagian yang hampir kosong berasal dari pembacaan terpisah yang sudah diverifikasi tim. Belum ada screenshot, `get_variable_defs`, maupun `get_design_context` yang berhasil, jadi **warna, font, radius, dan isi teks yang bernama "Text" belum diketahui**. Semua yang belum terbaca ditandai _belum terbaca_. Tidak ada yang ditebak dari gambar.
 
 - File Figma: key `OSTy927Tg8e2cGyUh87oI4`, halaman "Duplikat" (node `62:4`).
 - Sumber data dokumen ini: nama layer, ukuran, dan posisi dari `get_metadata`. Pada file ini, nama layer teks sering sama dengan isi teksnya (mis. `Nomor Kamar *`), tetapi banyak juga yang hanya bernama `Text`. Isi layer bernama `Text` belum diketahui.
@@ -47,13 +49,74 @@ Detail layar 15 (dari 15d): A. Pengaturan Tagihan (Jatuh Tempo Bawaan (1–28), 
 
 ## 2. Token desain
 
-> Nilai warna, font, dan radius akan diisi dari Figma Dev Mode setelah tersedia. Sampai saat itu nilainya tetap _belum terbaca_ dan tidak boleh diisi tebakan.
+> Nilai di bagian ini dibaca dari `get_design_context` frame `62:5` (Beranda), `62:782` (Tagihan), `62:539` (Check-in), dan `62:9282` (15d, gelap) di file salinan `3dI28vy8UEugWzlU4uVGmW`. File ini tidak memakai Figma Variables, jadi nilainya hex langsung. Implementasi: `ui/theme/Color.kt`, `Type.kt`, `Shape.kt`, `Dimens.kt`.
 
-| Token | Nilai |
-|---|---|
-| Warna (terang dan gelap) | _belum terbaca_. Perlu `get_variable_defs` pada `62:5` dan `62:9282` (15d) |
-| Tipografi (keluarga, ukuran, ketebalan) | _belum terbaca_. Yang terlihat dari tinggi baris layer saja: judul layar 26–30, heading section 22, teks isi 20, label/keterangan 16. Ini tinggi kotak teks, bukan ukuran font |
-| Radius | _belum terbaca_ |
+### Warna terang
+
+| Token Figma | Hex | Dipakai untuk | Token kode |
+|---|---|---|---|
+| Latar layar | `#F7F8F5` | background, header | `LightBackground` |
+| Permukaan | `#FFFFFF` | kartu, input, navigasi | `LightSurface` |
+| Primer | `#176B50` | tombol utama, chip terpilih, tab aktif, link, kartu pemasukan | `LightPrimary` |
+| Wadah primer | `#DCECE2` | tombol sekunder, kotak ikon, pil "Offline" | `LightPrimaryContainer` |
+| Teks utama | `#202923` | judul, isi | `LightOnSurface` |
+| Teks sekunder | `#56615B` | keterangan, label nonaktif | `LightOnSurfaceVariant` |
+| Garis | `#D3DBD5` | border input dan chip (alfa penuh) | `LightOutline` |
+| Border kartu | `#D3DBD5` alfa 50% (`#80`) | kartu | `KostKuColors.borderKartu` |
+| Garis header | `#D3DBD5` alfa 40% (`#66`) | garis bawah header, pemisah dalam kartu | `KostKuColors.borderHeader` |
+| Garis navigasi | `#D3DBD5` alfa 60% (`#99`) | garis atas navigasi bawah, border tombol bulat | `KostKuColors.borderNavigasi` |
+| Menunggak | `#8C211E` / `#FBE5E4` | teks / latar badge, angka sisa | `menunggak` / `menunggakContainer` |
+| Jatuh tempo | `#7A4B08` / `#FDF1DC` | teks / latar badge "JATUH TEMPO" | `jatuhTempo` / `jatuhTempoContainer` |
+| Belum | `#7A4B08` / `#FAEFDA` | teks / latar badge "BELUM" (latar beda sedikit dari jatuh tempo) | `jatuhTempo` / `belumContainer` |
+| Lunas | `#115C38` / `#DDF3E8` | teks / latar badge, angka dibayar | `lunas` / `lunasContainer` |
+| Badge notifikasi | `#D9534F`, teks `#171717` | angka di lonceng (teksnya gelap, bukan putih) | `notifBadge` / `onNotifBadge` |
+| Bayangan | `0 1px 1px` hitam 5% (`#0000000D`) | semua kartu | `KostKuColors.bayangan`, `Dimens.ElevasiKartu` |
+
+Warna hasil ukur dari screenshot Beranda cocok dengan nilai ini, kecuali dua hal: outline `#E9EDE9` adalah hasil campuran `#D3DBD5` alfa 50% di atas putih, jadi nilai Figma yang dipakai; dan teks badge notifikasi `#171717` tidak ada di daftar ukur.
+
+### Warna gelap (hanya dari 15d)
+
+| Token | Hex | Dipakai untuk | Token kode |
+|---|---|---|---|
+| Latar layar | `#15231D` | background, header, latar tombol data | `DarkBackground` |
+| Permukaan | `#1D2D26` | kartu, input, navigasi | `DarkSurface` |
+| Teks | `#D8E9E1` | semua teks (tidak ada tingkat sekunder di 15d) | `DarkOnSurface` |
+| Garis | `#304138` | border input; alfa 50% kartu, 40% header, 60% navigasi | `DarkOutline` |
+| Primer | `#176B50` | tombol terpilih, tombol simpan, centang | `DarkPrimary` |
+| Tombol tidak terpilih | `#304138` | "Mode Terang" saat gelap aktif | `DarkPrimaryContainer` |
+
+**Belum terbaca untuk gelap:** warna badge status, teks sekunder, dan warna tab nonaktif (15d tidak memuat badge, dan semua label navigasi berwarna `#D8E9E1`; tab aktif hanya dibedakan ikon yang lebih tebal). Sementara `DarkKostKuColors` memakai warna status terang. Perlu frame gelap lain yang memuat badge.
+
+### Tipografi
+
+Dua keluarga, keduanya OFL dan variabel, ada di `res/font`: **Wix Madefor Display** (judul dan angka) dan **Instrument Sans** (lainnya). Ukuran dalam sp (frame 390 lebar = dp).
+
+| Gaya | Font | Ukuran / baris | Bobot | Letter spacing | Contoh | Token kode |
+|---|---|---|---|---|---|---|
+| Judul layar tab | Wix Madefor | 24 / 30 | Bold | −0.3 | "Tagihan Penghuni" | `headlineMedium` |
+| Judul layar dengan tombol kembali | Wix Madefor | 20 / 26 | Bold | −0.2 | "Check-in Penghuni" | `headlineSmall` |
+| Angka besar | Wix Madefor | 18 / 24 | SemiBold | −0.1 | "Rp12.000.000", "20" | `titleLarge` |
+| Angka sedang | Wix Madefor | 16 / 22 | SemiBold | 0 | "15", "11" (kartu ringkasan Tagihan) | `KostKuTextStyles.AngkaSedang` |
+| Judul section, nilai uang | Instrument Sans | 16 / 22 | SemiBold | 0 | "Aksi Cepat", "Rp800.000" | `titleMedium` |
+| Judul kartu | Instrument Sans | 14 / 20 | SemiBold | 0 | "Dimas • Kamar 03" (Beranda) | `titleSmall` |
+| Teks isi, isi input | Instrument Sans | 14 / 20 | Regular | 0 | "Nadia Putri" | `bodyMedium` |
+| Keterangan | Instrument Sans | 12 / 16 | Regular | 0.1 | "Jatuh tempo: 01 Desember 2026" | `bodySmall` |
+| Tombol utama | Instrument Sans | 14 / 20 | SemiBold | 0.1 | "Simpan & Check-in" | `labelLarge` |
+| Label, badge, chip, tab, tombol kecil | Instrument Sans | 12 / 16 | SemiBold | 0.2 | "MENUNGGAK", "Catat Bayar", "Beranda" | `labelMedium` |
+
+Catatan: judul kartu di layar Tagihan memakai 16/22 SemiBold (`titleMedium`), bukan 14/20 seperti di Beranda. Variasi bobot font variabel hanya berlaku di API 26 ke atas; di API 24–25 semua bobot tampil Regular (minSdk proyek 24).
+
+### Radius
+
+| Elemen | Radius | Token kode |
+|---|---|---|
+| Kartu, kartu ringkasan Beranda, kartu aksi cepat | 16 | `KostKuShape.Kartu` |
+| Input, tombol utama, tombol footer kartu, kartu ringkasan Tagihan, kotak ikon 40 | 12 | `KostKuShape.Kontrol` |
+| Badge status, chip, tombol bulat (kembali 40, lonceng 44), ikon bulat 36, pil "Offline", badge notifikasi | penuh (9999) | `KostKuShape.Pil` |
+
+### Border
+
+Tebal 1 (`Dimens.TebalBorder`). Input dan chip nonaktif memakai `#D3DBD5` alfa penuh; kartu alfa 50%. Padding dalam kartu 17 di desain (border 1 + padding 16).
 | Ukuran layar | 390 × 884; area gulir 390 × 819; bottom navigation 65 (garis atas 1 + isi 64) |
 | Margin horizontal layar | 16 (konten di x=16, lebar 358) |
 | Jarak antar-section/kartu | 16 (mis. layar 14: section di y=16, 198, 416) |
@@ -64,14 +127,32 @@ Detail layar 15 (dari 15d): A. Pengaturan Tagihan (Jatuh Tempo Bawaan (1–28), 
 | Tinggi input | 46 |
 | Tinggi tombol | 44 (tombol aksi layar 14) |
 | Tombol kembali di header | 40 × 40, ikon 20 |
-| Bentuk kartu dan tombol | _belum terbaca_ (nama layer `Background+Border`, `Background+Border+Shadow` menunjukkan ada border dan bayangan, tetapi nilainya belum diketahui) |
-| Tema gelap (15d) | _belum terbaca_. Yang diketahui hanya bahwa 15d berlabel "Pratinjau tema gelap" |
+| Bentuk kartu dan tombol | Lihat tabel Radius dan Border di atas |
+| Tinggi input (terukur dari screenshot 62:539) | 46 (padding 13 + isi 20); tombol "Simpan & Check-in" 44 (padding 12 + isi 20); tombol footer kartu 32 (padding 8 + isi 16 + 8) |
+| Tema gelap (15d) | Lihat tabel Warna gelap di atas |
 
 ## 3. Komponen berulang
 
 | Komponen | Yang terbaca | Belum terbaca |
 |---|---|---|
-| Bottom navigation (`Navigasi utama`) | 5 tab sama lebar, 78 × 64: **Beranda, Kamar, Tagihan, Laporan, Pengaturan**. Ikon 22 × 22 di atas label (tinggi 16). Ada di layar 1, 2, 2a–2c, 8, 15a–15d | Warna aktif/nonaktif, indikator tab terpilih |
+| Bottom navigation (`Navigasi utama`) | 5 tab sama lebar, 78 × 64: **Beranda, Kamar, Tagihan, Laporan, Pengaturan**. Ikon 22 × 22 di atas label (12/16 SemiBold), jarak ikon ke label 4. Latar permukaan, garis atas 1 (`borderNavigasi`). Tab aktif: ikon dan label `#176B50`; nonaktif: `#56615B`. Tidak ada indikator pil. Di gelap semua label `#D8E9E1`. Ada di layar 1, 2, 2a–2c, 8, 15a–15d | Indikator tab aktif di gelap |
+| Header layar tab | Latar `#F7F8F5`, padding 16 (bawah 13), garis bawah 1. Judul 24/30 Wix Bold. Beranda: pil "Offline • Kos Melati" (ikon 14, wadah primer, teks 12/16) di atas sapaan "Selamat Pagi, Bu Sari", lonceng bulat 44 di kanan dengan badge angka (tinggi 20, geser −4/−4) | |
+| Header layar bertombol kembali | Tombol bulat 40 (putih, border `borderNavigasi`, ikon 20), jarak 12, judul 20/26 + subjudul 12/16 ("Kamar 02 • Kosong") | |
+| Tombol utama | Latar primer, radius 12, padding 20 × 12, ikon 20 + teks 14/20 SemiBold putih, jarak 8 ("Simpan & Check-in") | |
+| Tombol footer kartu tagihan | Dua tombol sama lebar, radius 12, padding 12 × 8, jarak 8: sekunder (wadah primer, ikon 16, teks `#202923`) "Pengingat WA" dan utama (primer, teks putih) "Catat Bayar". Tagihan lunas: satu tombol sekunder "Kirim Tanda Terima WA" (lihat D-03) | |
+| Kartu ringkasan Tagihan | 4 kartu sama lebar, radius 12, padding 8, jarak 8: Total (putih, border), Lunas (hijau), Belum (kuning), Tunggak (merah). Label 12/16 SemiBold, angka 16/22 Wix SemiBold, rata tengah | |
+| Chip filter | Tinggi 24: terpilih latar primer teks putih padding 12 × 4; tidak terpilih putih, border `#D3DBD5`, teks `#56615B`, padding 13 × 5. Jarak 8 horizontal, 6 vertikal. Bentuk pil | |
+| Input teks | Label 12/16 SemiBold di atas, jarak 4; kotak putih, border `#D3DBD5`, radius 12, padding 13, isi 14/20 `#202923`. Keterangan bawah 12/16 `#56615B`. Jarak antar-field 16 | State error dan fokus |
+| Pengaturan: baris label + input kecil | Teks 14/20 di kiri, input lebar 80 (padding 9 × 5, isi rata tengah) di kanan; centang 18 berlatar primer; "Jam Notifikasi" tampil "08:00 AM" (lihat D-10). Tombol data (Cadangkan, Pulihkan, Ekspor): radius 12, padding 12 × 8, teks 12/16 SemiBold kiri, ikon 20 kanan; latar `#15231D` di gelap | Latar tombol data di terang |
+
+Teks layer bernama `Text` yang terbaca dari `get_design_context`:
+
+- **Beranda (`62:5`):** "Offline • Kos Melati"; "Selamat Pagi, Bu Sari"; badge lonceng "2"; "Pemasukan Bulan Ini" (dua baris), "Rp12.000.000"; "Total Tunggakan", "Rp2.400.000"; "Total Kamar" 20, "Kamar Terisi" 15, "Kamar Kosong" 5, "Penghuni Aktif" 15; aksi cepat "Tambah Kamar", "Check-in Penghuni", "Catat Pembayaran", "Lihat Tagihan"; "Perlu Perhatian" + "Lihat Semua"; "Dimas • Kamar 03 / Jatuh tempo: 01 Desember 2026 / MENUNGGAK / Tagihan Menunggak / Rp800.000"; "Andi • Kamar 04 / Jatuh tempo: 10 Desember 2026 / JATUH TEMPO / Tagihan Akan Jatuh Tempo / Rp800.000"; "Aktivitas Pembayaran Terbaru" + "Riwayat"; "Rina • Kamar 01 / 05 Desember 2026 • Transfer / +Rp800.000"; "Siti • Kamar 05 / 04 Desember 2026 • Tunai / +Rp850.000".
+- **Tagihan (`62:782`):** "Tagihan Penghuni", "Riwayat Bayar"; kartu ringkasan "Total 15", "Lunas 11", "Belum 2", "Tunggak 2"; chip "Semua, Akan Jatuh Tempo, Belum Bayar, Menunggak, Lunas"; "Buat Tagihan Januari 2027" (teks link, bukan tombol); kartu Dimas (Kamar 03, tempo 01 Des, MENUNGGAK, Rp800.000 / Rp0 / Rp800.000), Budi (Kamar 07, tempo 03 Des, MENUNGGAK, Rp800.000 / Rp400.000 / Rp400.000), Andi (Kamar 04, tempo 10 Des, **BELUM**, Rp800.000 / Rp0 / Rp800.000), Rina (Kamar 01, tempo 05 Des, LUNAS, Rp800.000 / Rp800.000 / Rp0). Kolom: "Tagihan", "Dibayar", "Sisa". Tombol "Pengingat WA", "Catat Bayar", "Kirim Tanda Terima WA".
+- **Check-in (`62:539`):** "Check-in Penghuni", "Kamar 02 • Kosong"; field berisi contoh "Nadia Putri", "081398765432", "07/12/2026", "800000", "10"; keterangan "Tanggal jatuh tempo bawaan (tanggal 10) dapat diubah khusus untuk penghuni ini."; tombol "Simpan & Check-in".
+- **Pengaturan gelap (`62:9282`):** "Pengaturan", "Pratinjau tema gelap"; "A. Pengaturan Tagihan" (Jatuh Tempo Bawaan (1–28) = 10, Aktifkan Pengingat Tagihan, Hari Sebelum Jatuh Tempo = 3, Jam Notifikasi = 08:00 AM); "B. Tampilan" (Mode Terang, Mode Gelap); "C. Manajemen Data Lokal"; "D. Informasi Aplikasi" (Nama Aplikasi KostKu, Versi 1.0.0, deskripsi "…pemilik Kos Melati."); tombol "Simpan · Mode Gelap"; umpan balik "Perubahan contoh. Ketuk Simpan untuk mengonfirmasi."
+
+Selisih baru yang terlihat: kartu ringkasan Tagihan berlabel "Tunggak" sedangkan badge dan chip "Menunggak" (D-06, sudah diputuskan "Menunggak"); badge Beranda untuk Andi "JATUH TEMPO" tetapi badge di layar Tagihan "BELUM" (D-01, sudah diputuskan).
 | Kartu kamar | `Link - Kamar 01` dst. di daftar; isi contoh "Kamar 02", "Penghuni: Nadia"; ada sub-layer `Status` | Warna, isi badge |
 | Kartu tagihan | `Article` 358 × 190: header (nama, keterangan dua baris), badge status di kanan, baris Tagihan / Dibayar / Sisa, footer. Contoh teks periode: "Januari 2027 • Tempo: 03 Januari 2027" | Isi footer, warna |
 | Ringkasan angka | Layar 8: `Summary Cards`, 4 kartu 83.5 × 56 (label 16 + angka 22). Beranda: section ringkasan keuangan dan ringkasan kamar | Label tiap kartu |
@@ -146,6 +227,6 @@ Semua butir ditulis sebagai pertanyaan untuk tim. Keputusan tim dicatat di kolom
 Setelah kuota Figma MCP tersedia kembali (atau memakai akun dengan paket lebih tinggi):
 
 1. ~~Baca `62:12096`, `62:13326`, dan cari node bagian yang hampir kosong~~ (selesai lewat pembacaan terpisah). Sisa: baca isi bagian Backup & Restore (`62:14890`) dan catat nama state 09a–c, 10b–d, 11c–d, 12a–e.
-2. `get_variable_defs` pada `62:5` (Beranda) dan `62:9282` (15d, mode gelap) untuk warna, font, radius.
+2. ~~`get_variable_defs`~~ Selesai lewat `get_design_context` pada `62:5`, `62:782`, `62:539`, `62:9282` (file ini tidak memakai Figma Variables, hasil `get_variable_defs` kosong). Sisa: warna badge dan teks sekunder tema gelap.
 3. `get_screenshot` layar 1–15 untuk teks yang layernya bernama `Text` (badge Beranda, label chip tagihan, label ringkasan).
 4. Perbarui §2, §3, §5, dan §6 (F-10 setelah `62:14890` dibaca).
