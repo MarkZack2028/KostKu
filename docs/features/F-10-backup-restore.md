@@ -5,7 +5,7 @@
 | Pemilik | Anjalin Aida Faza |
 | Branch / PR | `feature/F-10-backup-restore` |
 | Status | Selesai |
-| Tanggal selesai | 2027-02-20 |
+| Tanggal selesai | 2026-12-17 |
 
 ## 1. Ringkasan
 
