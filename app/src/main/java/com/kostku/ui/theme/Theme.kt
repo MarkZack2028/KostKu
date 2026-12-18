@@ -25,7 +25,25 @@ private val DarkColorScheme = darkColorScheme(
     outline = DarkOutline,
     outlineVariant = DarkOutline,
     // Latar tombol data di 15d (#15231D), lebih gelap dari kartu.
+    surfaceContainerLowest = DarkBackground,
     surfaceContainerLow = DarkBackground,
+    surfaceContainer = DarkSurface,
+    surfaceContainerHigh = DarkSurface,
+    surfaceContainerHighest = DarkPrimaryContainer,
+    // Desain tidak punya warna sekunder/tersier; dipetakan agar tidak ada warna bawaan Material.
+    secondary = DarkPrimary,
+    onSecondary = Color.White,
+    secondaryContainer = DarkPrimaryContainer,
+    onSecondaryContainer = DarkOnSurface,
+    // Warna status gelap belum terbaca; sementara memakai nilai terang (lihat DarkKostKuColors).
+    tertiary = LightKostKuColors.jatuhTempo,
+    onTertiary = Color.White,
+    tertiaryContainer = LightKostKuColors.jatuhTempoContainer,
+    onTertiaryContainer = LightKostKuColors.jatuhTempo,
+    error = LightKostKuColors.menunggak,
+    onError = Color.White,
+    errorContainer = LightKostKuColors.menunggakContainer,
+    onErrorContainer = LightKostKuColors.menunggak,
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -42,8 +60,24 @@ private val LightColorScheme = lightColorScheme(
     outline = LightOutline,
     outlineVariant = LightOutline,
     error = LightKostKuColors.menunggak,
+    onError = Color.White,
     errorContainer = LightKostKuColors.menunggakContainer,
+    onErrorContainer = LightKostKuColors.menunggak,
+    surfaceContainerLowest = LightSurface,
     surfaceContainerLow = LightBackground,
+    // Navigasi bawah, dialog, dan kartu memakai putih seperti di desain.
+    surfaceContainer = LightSurface,
+    surfaceContainerHigh = LightSurface,
+    surfaceContainerHighest = LightPrimaryContainer,
+    // Desain tidak punya warna sekunder/tersier; dipetakan agar tidak ada warna bawaan Material.
+    secondary = LightPrimary,
+    onSecondary = Color.White,
+    secondaryContainer = LightPrimaryContainer,
+    onSecondaryContainer = LightOnSurface,
+    tertiary = LightKostKuColors.jatuhTempo,
+    onTertiary = Color.White,
+    tertiaryContainer = LightKostKuColors.jatuhTempoContainer,
+    onTertiaryContainer = LightKostKuColors.jatuhTempo,
 )
 
 private val LocalKostKuColors = staticCompositionLocalOf { LightKostKuColors }
