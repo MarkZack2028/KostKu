@@ -26,6 +26,38 @@ object Dimens {
     /** Bayangan kartu: offset 1, blur 1 (hitam 5%), lihat `KostKuColors.bayangan`. */
     val ElevasiKartu = 1.dp
 
+    /** Jarak antar-kartu dalam satu baris dan padding dalam baris aktivitas. */
+    val JarakSedang = 12.dp
+
+    /** Jarak antar-section di layar utama. */
+    val JarakSection = 20.dp
+
+    /** Garis tengah pada ukuran ikon di desain. */
+    val UkuranIkonPil = 14.dp
+    val UkuranIkonKecil = 18.dp
+    val UkuranIkon = 20.dp
+    val UkuranIkonNavigasi = 22.dp
+
+    /** Kotak ikon persegi bersudut (ringkasan kamar) dan ikon bulat (aksi cepat, aktivitas). */
+    val UkuranKotakIkon = 40.dp
+    val UkuranIkonBulat = 36.dp
+
+    /** Tombol bulat lonceng di header Beranda, dan badge angkanya. */
+    val UkuranLonceng = 44.dp
+    val TinggiMinBadgeNotif = 20.dp
+    val PaddingBadgeNotif = 6.dp
+    val GeserBadgeNotif = 4.dp
+
+    /** Tinggi kartu ringkasan kamar dan kartu aksi cepat di Beranda. */
+    val TinggiKartuRingkasan = 66.dp
+    val TinggiKartuAksi = 62.dp
+
+    /** Padding dalam kartu: Figma menulis 17 (border 1 + padding 16). */
+    val PaddingKartu = 17.dp
+
+    /** Padding dalam kartu kecil di Beranda (kartu ringkasan kamar dan aksi cepat). */
+    val PaddingKartuKecil = 13.dp
+
     /** Ukuran sentuh minimum aksesibilitas Android. */
     val UkuranSentuhMinimum = 48.dp
 }

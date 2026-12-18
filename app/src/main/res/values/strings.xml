@@ -160,4 +160,31 @@
     <string name="dialog_konfirmasi_restore_isi">Pemulihan data akan MENIMPA seluruh data kamar, penghuni, tagihan, pembayaran, dan pengaturan yang ada di aplikasi ini. Apakah Anda yakin ingin melanjutkan?</string>
     <string name="dialog_konfirmasi_restore_tombol">Pulihkan Sekarang</string>
     <string name="memproses_backup">Sedang memproses...</string>
+
+    <!-- Beranda -->
+    <string name="beranda_sapaan">Selamat Datang</string>
+    <string name="beranda_offline">Offline • %1$s</string>
+    <string name="beranda_pemasukan_bulan_ini">Pemasukan Bulan Ini</string>
+    <string name="beranda_total_tunggakan">Total Tunggakan</string>
+    <string name="beranda_total_kamar">Total Kamar</string>
+    <string name="beranda_kamar_terisi">Kamar Terisi</string>
+    <string name="beranda_kamar_kosong">Kamar Kosong</string>
+    <string name="beranda_penghuni_aktif">Penghuni Aktif</string>
+    <string name="beranda_aksi_cepat">Aksi Cepat</string>
+    <string name="beranda_lihat_tagihan">Lihat Tagihan</string>
+    <string name="beranda_perlu_perhatian">Perlu Perhatian</string>
+    <string name="beranda_lihat_semua">Lihat Semua</string>
+    <string name="beranda_jatuh_tempo">Jatuh tempo: %1$s</string>
+    <string name="beranda_tagihan_menunggak">Tagihan Menunggak</string>
+    <string name="beranda_tagihan_akan_jatuh_tempo">Tagihan Akan Jatuh Tempo</string>
+    <string name="beranda_tidak_ada_perhatian">Tidak ada tagihan yang menunggak atau akan jatuh tempo.</string>
+    <string name="beranda_aktivitas_terbaru">Aktivitas Pembayaran Terbaru</string>
+    <string name="beranda_riwayat">Riwayat</string>
+    <string name="beranda_aktivitas_judul">%1$s • Kamar %2$s</string>
+    <string name="beranda_aktivitas_tanpa_nama">Pembayaran</string>
+    <string name="beranda_aktivitas_detail">%1$s • %2$s</string>
+    <string name="beranda_aktivitas_nominal">+%1$s</string>
+    <string name="beranda_belum_ada_aktivitas">Belum ada pembayaran.</string>
+    <string name="beranda_buka_pengingat">Buka pusat pengingat (%1$d notifikasi)</string>
+    <string name="beranda_tanpa_notifikasi">Buka pusat pengingat</string>
 </resources>
