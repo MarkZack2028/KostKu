@@ -26,6 +26,9 @@ object Dimens {
     /** Bayangan kartu: offset 1, blur 1 (hitam 5%), lihat `KostKuColors.bayangan`. */
     val ElevasiKartu = 1.dp
 
+    /** Navigasi bawah datar: garis pemisah menggantikan bayangan tonal. */
+    val TanpaElevasi = 0.dp
+
     /** Jarak antar-kartu dalam satu baris dan padding dalam baris aktivitas. */
     val JarakSedang = 12.dp
 

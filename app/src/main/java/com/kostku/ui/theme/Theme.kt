@@ -1,6 +1,5 @@
 package com.kostku.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -29,7 +28,8 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerLow = DarkBackground,
     surfaceContainer = DarkSurface,
     surfaceContainerHigh = DarkSurface,
-    surfaceContainerHighest = DarkPrimaryContainer,
+    // Card bawaan Material memakai warna ini; desain memakai warna permukaan (#1D2D26).
+    surfaceContainerHighest = DarkSurface,
     // Desain tidak punya warna sekunder/tersier; dipetakan agar tidak ada warna bawaan Material.
     secondary = DarkPrimary,
     onSecondary = Color.White,
@@ -65,10 +65,10 @@ private val LightColorScheme = lightColorScheme(
     onErrorContainer = LightKostKuColors.menunggak,
     surfaceContainerLowest = LightSurface,
     surfaceContainerLow = LightBackground,
-    // Navigasi bawah, dialog, dan kartu memakai putih seperti di desain.
+    // Navigasi bawah, dialog, dan Card bawaan Material memakai putih seperti kartu di desain.
     surfaceContainer = LightSurface,
     surfaceContainerHigh = LightSurface,
-    surfaceContainerHighest = LightPrimaryContainer,
+    surfaceContainerHighest = LightSurface,
     // Desain tidak punya warna sekunder/tersier; dipetakan agar tidak ada warna bawaan Material.
     secondary = LightPrimary,
     onSecondary = Color.White,
@@ -90,7 +90,10 @@ val MaterialTheme.kostColors: KostKuColors
 
 @Composable
 fun KostKuTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    // Selalu terang sampai F-08 menyediakan pilihan Terang/Gelap (Pengaturan.tema). Figma baru punya
+    // desain gelap untuk layar Pengaturan, dan warna status gelap belum terbaca, jadi mengikuti
+    // tema sistem akan menampilkan layar lain tanpa acuan desain.
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
