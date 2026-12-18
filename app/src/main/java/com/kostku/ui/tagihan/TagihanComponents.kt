@@ -8,6 +8,7 @@ import com.kostku.R
 import com.kostku.domain.model.FilterTagihan
 import com.kostku.domain.model.StatusTagihan
 import com.kostku.ui.components.StatusBadge
+import com.kostku.ui.theme.kostColors
 
 /**
  * Badge status tagihan (BR-07) yang dipakai bersama di layar Tagihan, Detail Penghuni, dan daftar kamar.
@@ -20,30 +21,30 @@ fun StatusTagihanBadge(
     modifier: Modifier = Modifier,
     akanJatuhTempo: Boolean = false,
 ) {
-    val warna = MaterialTheme.colorScheme
+    val warna = MaterialTheme.kostColors
     when {
         status == StatusTagihan.LUNAS -> StatusBadge(
             teks = stringResource(R.string.status_tagihan_lunas),
-            warnaLatar = warna.primaryContainer,
-            warnaTeks = warna.onPrimaryContainer,
+            warnaLatar = warna.lunasContainer,
+            warnaTeks = warna.lunas,
             modifier = modifier,
         )
         status == StatusTagihan.MENUNGGAK -> StatusBadge(
             teks = stringResource(R.string.status_tagihan_menunggak),
-            warnaLatar = warna.errorContainer,
-            warnaTeks = warna.onErrorContainer,
+            warnaLatar = warna.menunggakContainer,
+            warnaTeks = warna.menunggak,
             modifier = modifier,
         )
         akanJatuhTempo -> StatusBadge(
             teks = stringResource(R.string.status_tagihan_jatuh_tempo),
-            warnaLatar = warna.tertiaryContainer,
-            warnaTeks = warna.onTertiaryContainer,
+            warnaLatar = warna.jatuhTempoContainer,
+            warnaTeks = warna.jatuhTempo,
             modifier = modifier,
         )
         else -> StatusBadge(
             teks = stringResource(R.string.status_tagihan_belum),
-            warnaLatar = warna.secondaryContainer,
-            warnaTeks = warna.onSecondaryContainer,
+            warnaLatar = warna.belumContainer,
+            warnaTeks = warna.jatuhTempo,
             modifier = modifier,
         )
     }

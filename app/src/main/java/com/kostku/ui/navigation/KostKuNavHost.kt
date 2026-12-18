@@ -18,12 +18,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kostku.R
 import com.kostku.ui.backup.BackupScreen
+import com.kostku.ui.beranda.BerandaScreen
 import com.kostku.ui.components.PlaceholderScreen
 import com.kostku.ui.kamar.DetailKamarScreen
 import com.kostku.ui.kamar.FormKamarScreen
@@ -50,7 +52,14 @@ fun KostKuNavHost(
         modifier = modifier,
     ) {
         composable(Screen.Beranda.route) {
-            PlaceholderScreen(stringResource(R.string.tab_beranda), "Beranda")
+            BerandaScreen(
+                onBukaPengingat = { navController.keTab(Screen.Tagihan) },
+                onTambahKamar = { navController.navigate(Screen.FormKamar.buatRute()) },
+                onKeDaftarKamar = { navController.keTab(Screen.Kamar) },
+                onKeTagihan = { navController.keTab(Screen.Tagihan) },
+                onKeLaporan = { navController.keTab(Screen.Rekap) },
+                onPilihPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+            )
         }
         composable(Screen.Kamar.route) { entry ->
             val pesan by entry.pesanMasuk()
@@ -168,6 +177,15 @@ fun KostKuNavHost(
         composable(Screen.Backup.route) {
             BackupScreen()
         }
+    }
+}
+
+/** Pindah ke tab utama dengan cara yang sama seperti bottom navigation (status tab tersimpan). */
+private fun NavHostController.keTab(screen: Screen) {
+    navigate(screen.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 

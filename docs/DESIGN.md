@@ -76,6 +76,8 @@ Warna hasil ukur dari screenshot Beranda cocok dengan nilai ini, kecuali dua hal
 
 ### Warna gelap (hanya dari 15d)
 
+> Sampai F-08 menyediakan pilihan tema, aplikasi selalu tampil terang (`KostKuTheme(darkTheme = false)`). Skema gelap di `Theme.kt` belum dipakai di layar mana pun.
+
 | Token | Hex | Dipakai untuk | Token kode |
 |---|---|---|---|
 | Latar layar | `#15231D` | background, header, latar tombol data | `DarkBackground` |
