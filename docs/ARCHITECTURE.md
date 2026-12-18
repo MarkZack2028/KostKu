@@ -343,6 +343,24 @@ classDiagram
     DetailPenghuniViewModel --> HitungStatusTagihan
     HitungStatusTagihan ..> StatusTagihan
 
+    %% Beranda (irisan 1, keputusan D-05)
+    class HitungRingkasanBeranda {
+        +invoke(MasukanBeranda, hariIni) RingkasanBeranda
+        +pembayaranTerbaru(daftar) List~Pembayaran~
+    }
+    class RingkasanBeranda { <<data class>> }
+    class MasukanBeranda { <<data class>> }
+    class BerandaViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~BerandaUiState~
+    }
+    BaseViewModel <|-- BerandaViewModel
+    BerandaViewModel --> HitungRingkasanBeranda
+    BerandaViewModel --> PenyediaTanggal
+    HitungRingkasanBeranda --> HitungStatusTagihan
+    HitungRingkasanBeranda ..> MasukanBeranda
+    HitungRingkasanBeranda ..> RingkasanBeranda
+
     %% F-11 Pembuatan tagihan otomatis
     class BuatTagihanBerkala {
         +invoke(hariIni) HasilBuatTagihan

@@ -61,6 +61,17 @@ Tim memakai pembagian berikut sebagai pengganti usulan paket di atas. Fondasi (M
 | Annisa Ramadhani | F-06, F-09 |
 | Aulia Fakhirah Hendraini | F-07, F-08 |
 
+### Layar di luar PRD (keputusan D-05)
+
+Layar berikut ada di desain Figma tetapi bukan fitur F-01 sampai F-12. Keputusan D-05 (`docs/DECISIONS.md`) memasukkannya ke irisan kerja berikut.
+
+| Layar | Irisan | Pemilik | Bergantung pada | Catatan |
+|---|---|---|---|---|
+| Beranda (layar 1, frame `62:5`) | Irisan 1 (Beranda + Kamar) | Niko Aditya Alansyah | Data F-04 (tagihan menunggak dan jatuh tempo), F-03 (pembayaran terbaru), F-01 dan F-02 (jumlah kamar dan penghuni), F-08 (`hari_sebelum`) | Mengikuti D-12 untuk badge lonceng |
+| Pencarian kamar (layar 2/02c) | Irisan 1 (Beranda + Kamar) | Niko Aditya Alansyah | F-01 | |
+| Lonceng notifikasi (pintasan ke Tagihan dengan filter "Akan jatuh tempo" dan "Menunggak") | Irisan 4 | belum dicatat | F-04 | Tombolnya ada di Beranda |
+| Grafik batang 6 bulan (layar 12) | tidak dikerjakan di versi ini | - | F-07 | |
+
 ### Ketergantungan antaranggota dan urutan kerja
 
 Semua anggota bisa mulai paralel setelah fondasi di-merge, karena interface repository dan fake repository sudah tersedia. Fitur yang bergantung pada fitur milik anggota lain memakai fake atau interface dulu, lalu disambungkan setelah fitur asalnya di-merge.

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.kostku.ui.theme.Dimens
+import com.kostku.ui.theme.KostKuShape
 
 /**
  * Badge status yang dipakai bersama (kamar, tagihan). Status selalu ditulis sebagai teks,
@@ -29,7 +30,7 @@ fun StatusBadge(
         color = konten,
         style = MaterialTheme.typography.labelMedium,
         modifier = modifier
-            .background(latar, MaterialTheme.shapes.small)
-            .padding(horizontal = Dimens.JarakKecil, vertical = Dimens.JarakMini),
+            .background(latar, KostKuShape.Pil)
+            .padding(horizontal = Dimens.JarakSedang, vertical = Dimens.JarakMini),
     )
 }

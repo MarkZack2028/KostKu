@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.Color
 // ---- Terang ----
 internal val LightPrimary = Color(0xFF176B50)
 internal val LightPrimaryContainer = Color(0xFFDCECE2)
+
+/** Warna ikon di atas wadah primer (ikon aksi cepat di Beranda). */
+internal val LightOnPrimaryContainer = Color(0xFF0F4B37)
 internal val LightBackground = Color(0xFFF7F8F5)
 internal val LightSurface = Color(0xFFFFFFFF)
 internal val LightOnSurface = Color(0xFF202923)
