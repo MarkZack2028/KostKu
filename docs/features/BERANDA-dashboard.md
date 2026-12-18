@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Pemilik | Niko Aditya Alansyah |
-| Branch / PR | `feature/beranda-dashboard` / (diisi setelah PR dibuat) |
+| Branch / PR | `feature/beranda-dashboard` / https://github.com/MarkZack2028/KostKu/pull/13 |
 | Status | Selesai untuk isi layar; bottom navigation belum disesuaikan dengan Figma |
 | Tanggal selesai | 18 Desember 2026 |
 
