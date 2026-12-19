@@ -1,18 +1,31 @@
 package com.kostku.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kostku.R
+import com.kostku.ui.backup.BackupScreen
+import com.kostku.ui.beranda.BerandaScreen
 import com.kostku.ui.components.PlaceholderScreen
 import com.kostku.ui.kamar.DetailKamarScreen
 import com.kostku.ui.kamar.FormKamarScreen
@@ -23,6 +36,7 @@ import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
 import com.kostku.ui.tagihan.TagihanScreen
+import com.kostku.ui.theme.Dimens
 
 /**
  * Peta semua rute. File bersama: setiap pemilik fitur mengganti PlaceholderScreen miliknya
@@ -39,7 +53,14 @@ fun KostKuNavHost(
         modifier = modifier,
     ) {
         composable(Screen.Beranda.route) {
-            PlaceholderScreen(stringResource(R.string.tab_beranda), "Beranda")
+            BerandaScreen(
+                onBukaPengingat = { navController.keTab(Screen.Tagihan) },
+                onTambahKamar = { navController.navigate(Screen.FormKamar.buatRute()) },
+                onKeDaftarKamar = { navController.keTab(Screen.Kamar) },
+                onKeTagihan = { navController.keTab(Screen.Tagihan) },
+                onKeLaporan = { navController.keTab(Screen.Rekap) },
+                onPilihPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+            )
         }
         composable(Screen.Kamar.route) { entry ->
             val pesan by entry.pesanMasuk()
@@ -59,7 +80,9 @@ fun KostKuNavHost(
             PlaceholderScreen(stringResource(R.string.judul_laporan), "F-07")
         }
         composable(Screen.Pengaturan.route) {
-            PengaturanScreen()
+            PengaturanScreen(
+                onBukaBackup = { navController.navigate(Screen.Backup.route) },
+            )
         }
         composable(
             route = Screen.DetailKamar.route,
@@ -138,8 +161,17 @@ fun KostKuNavHost(
             PlaceholderScreen(stringResource(R.string.judul_detail_pembayaran), "F-03, F-06")
         }
         composable(Screen.Backup.route) {
-            PlaceholderScreen(stringResource(R.string.judul_backup), "F-10")
+            BackupScreen()
         }
+    }
+}
+
+/** Pindah ke tab utama dengan cara yang sama seperti bottom navigation (status tab tersimpan). */
+private fun NavHostController.keTab(screen: Screen) {
+    navigate(screen.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 

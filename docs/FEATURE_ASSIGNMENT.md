@@ -61,6 +61,17 @@ Tim memakai pembagian berikut sebagai pengganti usulan paket di atas. Fondasi (M
 | Annisa Ramadhani | F-06, F-09 |
 | Aulia Fakhirah Hendraini | F-07, F-08 |
 
+### Layar di luar PRD (keputusan D-05)
+
+Layar berikut ada di desain Figma tetapi bukan fitur F-01 sampai F-12. Keputusan D-05 (`docs/DECISIONS.md`) memasukkannya ke irisan kerja berikut.
+
+| Layar | Irisan | Pemilik | Bergantung pada | Catatan |
+|---|---|---|---|---|
+| Beranda (layar 1, frame `62:5`) | Irisan 1 (Beranda + Kamar) | Niko Aditya Alansyah | Data F-04 (tagihan menunggak dan jatuh tempo), F-03 (pembayaran terbaru), F-01 dan F-02 (jumlah kamar dan penghuni), F-08 (`hari_sebelum`) | Mengikuti D-12 untuk badge lonceng |
+| Pencarian kamar (layar 2/02c) | Irisan 1 (Beranda + Kamar) | Niko Aditya Alansyah | F-01 | |
+| Lonceng notifikasi (pintasan ke Tagihan dengan filter "Akan jatuh tempo" dan "Menunggak") | Irisan 4 | belum dicatat | F-04 | Tombolnya ada di Beranda |
+| Grafik batang 6 bulan (layar 12) | tidak dikerjakan di versi ini | - | F-07 | |
+
 ### Ketergantungan antaranggota dan urutan kerja
 
 Semua anggota bisa mulai paralel setelah fondasi di-merge, karena interface repository dan fake repository sudah tersedia. Fitur yang bergantung pada fitur milik anggota lain memakai fake atau interface dulu, lalu disambungkan setelah fitur asalnya di-merge.
@@ -107,11 +118,11 @@ Isi nama dan perbarui status. Status: `Belum` → `Dikerjakan` → `Selesai` (se
 | F-02 | Niko Aditya Alansyah | `feature/F-02-penghuni` | Dikerjakan | [F-02-manajemen-penghuni.md](features/F-02-manajemen-penghuni.md) |
 | F-03 | Dzakki Naufal Hanif | `feature/F-03-pembayaran` | Selesai | [F-03-pencatatan-pembayaran.md](features/F-03-pencatatan-pembayaran.md) |
 | F-04 | Dzakki Naufal Hanif | `feature/F-04-tunggakan` | Selesai | [F-04-pemantauan-tunggakan.md](features/F-04-pemantauan-tunggakan.md) |
-| F-05 | Anjalin Aida Faza | `feature/F-05-pengingat` | Dikerjakan | [F-05-pengingat-jatuh-tempo.md](features/F-05-pengingat-jatuh-tempo.md) |
+| F-05 | Anjalin Aida Faza | `feature/F-05-pengingat` | Selesai | [F-05-pengingat-jatuh-tempo.md](features/F-05-pengingat-jatuh-tempo.md) |
 | F-06 | Annisa Ramadhani | `feature/F-06-foto-bukti` | Belum | |
 | F-07 | Aulia Fakhirah Hendraini | `feature/F-07-rekap` | Belum | |
 | F-08 | Aulia Fakhirah Hendraini | `feature/F-08-pengaturan` | Belum | |
 | F-09 | Annisa Ramadhani | `feature/F-09-ekspor-csv` | Belum | |
-| F-10 | Anjalin Aida Faza | `feature/F-10-backup-restore` | Belum | |
+| F-10 | Anjalin Aida Faza | `feature/F-10-backup-restore` | Selesai | [F-10-backup-restore.md](features/F-10-backup-restore.md) |
 | F-11 | Dzakki Naufal Hanif | `feature/F-11-tagihan-otomatis` | Selesai | [F-11-pembuatan-tagihan-otomatis.md](features/F-11-pembuatan-tagihan-otomatis.md) |
 | F-12 | Niko Aditya Alansyah | `feature/F-12-whatsapp` | Belum | |

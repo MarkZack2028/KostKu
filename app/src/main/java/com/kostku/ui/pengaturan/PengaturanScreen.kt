@@ -30,6 +30,7 @@ fun PengaturanScreen(
     viewModel: PengaturanViewModel = hiltViewModel(),
     pesanMasuk: String? = null,
     onPesanDitampilkan: () -> Unit = {},
+    onBukaBackup: () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -62,6 +63,10 @@ fun PengaturanScreen(
                 text = stringResource(R.string.placeholder_layar, stringResource(R.string.tab_pengaturan), "F-08"),
                 modifier = Modifier.padding(bottom = Dimens.Jarak),
             )
+
+            Button(onClick = onBukaBackup) {
+                Text(stringResource(R.string.judul_backup))
+            }
 
             if (BuildConfig.DEBUG) {
                 Button(

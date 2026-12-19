@@ -1,6 +1,8 @@
 package com.kostku.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.kostku.data.local.entity.AlokasiPembayaranEntity
 import kotlinx.coroutines.flow.Flow
@@ -12,6 +14,15 @@ interface AlokasiPembayaranDao {
 
     @Query("SELECT tagihanId, SUM(nominal) AS total FROM alokasi_pembayaran GROUP BY tagihanId")
     fun observeTotalPerTagihan(): Flow<List<TotalPerTagihanRow>>
+
+    @Query("SELECT * FROM alokasi_pembayaran ORDER BY id")
+    suspend fun getSemuaEntity(): List<AlokasiPembayaranEntity>
+
+    @Query("DELETE FROM alokasi_pembayaran")
+    suspend fun hapusSemua()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSemua(list: List<AlokasiPembayaranEntity>)
 }
 
 /** Baris hasil agregasi total alokasi per tagihan. */
