@@ -125,6 +125,11 @@
     <string name="tagihan_kosong_judul">Belum ada tagihan</string>
     <string name="tagihan_kosong_isi">Tagihan pertama dibuat otomatis saat penghuni check-in, lalu tagihan berikutnya setiap bulan.</string>
     <string name="aksi_buat_tagihan_debug">Buat Tagihan Sekarang (khusus debug)</string>
+    <string name="aksi_uji_pengingat_debug">Uji Notifikasi Pengingat (khusus debug)</string>
+    <string name="channel_pengingat_nama">Pengingat Jatuh Tempo</string>
+    <string name="channel_pengingat_deskripsi">Notifikasi harian untuk tagihan yang akan jatuh tempo atau menunggak.</string>
+    <string name="notif_judul_pengingat">Pengingat Tagihan Kos</string>
+    <string name="notif_ringkasan_pesan">Ada tagihan yang akan jatuh tempo atau menunggak.</string>
     <string name="nama_dan_kamar">%1$s · Kamar %2$s</string>
     <string name="tagihan_dibayar_sisa">Dibayar %1$s · Sisa %2$s</string>
 
