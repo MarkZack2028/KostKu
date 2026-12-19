@@ -12,6 +12,9 @@ import java.time.LocalDate
 
 @Dao
 interface PembayaranDao {
+    @Query("SELECT * FROM pembayaran WHERE id = :id")
+    fun observeById(id: Long): Flow<PembayaranEntity?>
+
     @Query(
         """
         SELECT p.* FROM pembayaran p

@@ -23,6 +23,9 @@ class FakePembayaranRepository(
     private var idPembayaranBerikutnya = 1L
     private var idAlokasiBerikutnya = 1L
 
+    override fun observePembayaranById(id: Long): Flow<Pembayaran?> =
+        pembayaran.map { semua -> semua.firstOrNull { it.id == id } }
+
     override fun observePembayaranByTagihan(tagihanId: Long): Flow<List<Pembayaran>> =
         combine(pembayaran, alokasi) { semua, semuaAlokasi ->
             val ids = semuaAlokasi.filter { it.tagihanId == tagihanId }.map { it.pembayaranId }.toSet()

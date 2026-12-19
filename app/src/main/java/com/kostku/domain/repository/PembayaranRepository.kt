@@ -11,6 +11,7 @@ import java.time.LocalDate
  * Validasi nominal (BR-13) dan urutan alokasi dikerjakan di lapisan domain fitur F-03.
  */
 interface PembayaranRepository {
+    fun observePembayaranById(id: Long): Flow<Pembayaran?>
     fun observePembayaranByTagihan(tagihanId: Long): Flow<List<Pembayaran>>
     fun observePembayaranByPenghuni(penghuniId: Long): Flow<List<Pembayaran>>
     fun observePembayaranAntara(dari: LocalDate, sampai: LocalDate): Flow<List<Pembayaran>>

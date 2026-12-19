@@ -173,4 +173,34 @@ class CatatPembayaranTest {
         assertEquals(HasilCatatPembayaran.Gagal(GalatPembayaran.TAGIHAN_BELUM_DIPILIH), hasil)
         assertEquals(1, riwayat(rina).size)
     }
+
+    @Test
+    fun `SC-04 pembayaran dengan fotoPath menyimpan path foto bukti`() = runTest {
+        val hasil = catat(
+            rina,
+            setOf(1),
+            800_000,
+            LocalDate.of(2027, 2, 4),
+            MetodePembayaran.TRANSFER,
+            fotoPath = "/fake/bukti_pembayaran/bukti_1.jpg",
+        )
+
+        assertTrue(hasil is HasilCatatPembayaran.Berhasil)
+        assertEquals("/fake/bukti_pembayaran/bukti_1.jpg", riwayat(rina).single().fotoPath)
+    }
+
+    @Test
+    fun `BR-10 pembayaran tanpa foto bukti tetap tersimpan dengan fotoPath null`() = runTest {
+        val hasil = catat(
+            rina,
+            setOf(1),
+            800_000,
+            LocalDate.of(2027, 2, 4),
+            MetodePembayaran.TRANSFER,
+            fotoPath = "   ",
+        )
+
+        assertTrue(hasil is HasilCatatPembayaran.Berhasil)
+        assertEquals(null, riwayat(rina).single().fotoPath)
+    }
 }

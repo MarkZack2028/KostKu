@@ -18,6 +18,9 @@ class PembayaranRepositoryImpl @Inject constructor(
     private val pembayaranDao: PembayaranDao,
     private val alokasiDao: AlokasiPembayaranDao,
 ) : PembayaranRepository {
+    override fun observePembayaranById(id: Long): Flow<Pembayaran?> =
+        pembayaranDao.observeById(id).map { it?.toDomain() }
+
     override fun observePembayaranByTagihan(tagihanId: Long): Flow<List<Pembayaran>> =
         pembayaranDao.observeByTagihan(tagihanId).map { daftar -> daftar.map { it.toDomain() } }
 

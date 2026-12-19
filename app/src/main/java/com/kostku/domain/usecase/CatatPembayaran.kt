@@ -46,6 +46,7 @@ sealed interface HasilCatatPembayaran {
  * - Sisa dihitung ulang dari repository saat menyimpan, bukan dari data layar yang mungkin sudah usang.
  * - Penghuni yang sudah check-out tetap boleh membayar tunggakan (BR-04, FR-34), jadi status aktif tidak diperiksa.
  * - Status tagihan tidak disimpan. Setelah pembayaran tersimpan, status dan sisa berubah sendiri (BR-07, FR-29).
+ * - F-06: foto bukti opsional (BR-10). [fotoPath] null atau kosong berarti pembayaran tanpa foto.
  */
 class CatatPembayaran @Inject constructor(
     private val tagihanRepository: TagihanRepository,
@@ -58,6 +59,7 @@ class CatatPembayaran @Inject constructor(
         nominal: Long?,
         tanggalBayar: LocalDate?,
         metode: MetodePembayaran,
+        fotoPath: String? = null,
     ): HasilCatatPembayaran = transactionRunner.jalankan {
         val belumLunas = tagihanRepository.observeTagihanByPenghuni(penghuniId).first()
             .denganSisa(pembayaranRepository.observeTotalDibayarPerTagihan().first())
@@ -69,7 +71,12 @@ class CatatPembayaran @Inject constructor(
         } else {
             val nominalValid = requireNotNull(nominal) { "Nominal sudah divalidasi tetapi bernilai null." }
             val tanggalValid = requireNotNull(tanggalBayar) { "Tanggal bayar sudah divalidasi tetapi bernilai null." }
-            val pembayaran = Pembayaran(tanggalBayar = tanggalValid, nominal = nominalValid, metode = metode)
+            val pembayaran = Pembayaran(
+                tanggalBayar = tanggalValid,
+                nominal = nominalValid,
+                metode = metode,
+                fotoPath = normalisasiFotoPath(fotoPath),
+            )
             val alokasi = alokasikan(belumLunas, nominalValid)
             val id = pembayaranRepository.simpan(pembayaran, alokasi)
             HasilCatatPembayaran.Berhasil(id, pembayaran.copy(id = id), alokasi)
@@ -102,5 +109,7 @@ class CatatPembayaran @Inject constructor(
                 }
             }
         }
+
+        fun normalisasiFotoPath(fotoPath: String?): String? = fotoPath?.trim()?.ifEmpty { null }
     }
 }

@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- F-06: kamera untuk foto bukti pembayaran. required=false karena foto opsional (BR-10). -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- F-06: izin runtime kamera (FR-13, Table 4 baris 18). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <application
         android:name=".KostKuApp"
         android:allowBackup="true"
@@ -35,6 +43,17 @@
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"
                 tools:node="remove" />
+        </provider>
+
+        <!-- F-06: berbagi berkas foto bukti ke aplikasi kamera secara aman (TakePicture). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
         </provider>
     </application>
 

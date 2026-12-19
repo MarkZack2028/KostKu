@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.kostku.data.fake.FakePembayaranRepository
 import com.kostku.data.fake.FakePenghuniRepository
 import com.kostku.data.fake.FakePenyediaTanggal
+import com.kostku.data.fake.FakePenyimpananFotoBukti
 import com.kostku.data.fake.FakeTagihanRepository
 import com.kostku.data.fake.FakeTransactionRunner
 import com.kostku.domain.model.MetodePembayaran
@@ -45,6 +46,7 @@ class CatatPembayaranViewModelTest {
     private val penghuniRepository = FakePenghuniRepository(listOf(andi))
     private val tagihanRepository = FakeTagihanRepository(tagihan)
     private val pembayaranRepository = FakePembayaranRepository { 12L }
+    private val penyimpananFotoBukti = FakePenyimpananFotoBukti()
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -59,6 +61,7 @@ class CatatPembayaranViewModelTest {
         pembayaranRepository = pembayaranRepository,
         penyediaTanggal = FakePenyediaTanggal(LocalDate.of(2027, 3, 10)),
         catatPembayaran = CatatPembayaran(tagihanRepository, pembayaranRepository, FakeTransactionRunner()),
+        penyimpananFotoBukti = penyimpananFotoBukti,
     )
 
     @Test
@@ -138,5 +141,28 @@ class CatatPembayaranViewModelTest {
         viewModel.simpan()
 
         assertEquals(MetodePembayaran.TRANSFER, pembayaranRepository.observePembayaranByPenghuni(12).first().single().metode)
+    }
+
+    @Test
+    fun `SC-04 foto bukti yang diambil ikut tersimpan saat simpan`() = runTest {
+        val viewModel = buatViewModel()
+        val path = viewModel.buatPathFotoBaru()
+        viewModel.ubahFotoPath(path)
+
+        viewModel.simpan()
+
+        assertEquals(path, pembayaranRepository.observePembayaranByPenghuni(12).first().single().fotoPath)
+    }
+
+    @Test
+    fun `F-06 hapusFoto mengosongkan fotoPath dan menghapus berkas sementara`() = runTest {
+        val viewModel = buatViewModel()
+        val path = viewModel.buatPathFotoBaru()
+        viewModel.ubahFotoPath(path)
+
+        viewModel.hapusFoto()
+
+        assertNull(viewModel.uiState.value.fotoPath)
+        assertTrue(path in penyimpananFotoBukti.berkasDihapus)
     }
 }
