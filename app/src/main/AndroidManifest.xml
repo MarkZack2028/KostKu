@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+
     <!-- F-06: kamera untuk foto bukti pembayaran. required=false karena foto opsional (BR-10). -->
     <uses-feature
         android:name="android.hardware.camera"
@@ -9,6 +10,7 @@
 
     <!-- F-06: izin runtime kamera (FR-13, Table 4 baris 18). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".KostKuApp"

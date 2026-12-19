@@ -1,6 +1,6 @@
 # Rekap Mandatory Requirement KostKu
 
-Terakhir diperbarui: 2026-12-18 setelah Beranda (D-05)
+Terakhir diperbarui: 2026-12-19 setelah penggabungan F-05 dengan main (Beranda dan F-10)
 
 ## Table 3. OOP evidence
 | OOP concept used | Class / file name | One-sentence reason |
@@ -32,16 +32,15 @@ Catatan: nama di tabel ini harus sama persis dengan Class Diagram Section 7.6. B
 | 15 | Repository Pattern | ✓ | `domain/repository/KamarRepository.kt`; `data/repository/KamarRepositoryImpl.kt`; `di/RepositoryModule.kt — RepositoryModule`; use case `CheckInPenghuni` hanya bergantung pada `KamarRepository`, `PenghuniRepository`, `TagihanRepository`; `TagihanViewModel` hanya bergantung pada lima interface repository; `BuatTagihanBerkala` bergantung pada interface `PenghuniRepository`, `TagihanRepository`, `SettingsRepository`; `PembayaranRepository`, `PembayaranRepositoryImpl`, `FakePembayaranRepository`; `CatatPembayaran` bergantung pada interface; `BerandaViewModel` bergantung pada lima interface repository | M0, F-01, F-02, F-03, F-04, F-11, Beranda |
 | 16 | Room: Entity, DAO, Database, CRUD, Flow (atau justifikasi jika tidak berlaku) | ✓ | `data/local/KostDatabase.kt — KostDatabase`; `data/local/dao/KamarDao.kt — observeSemua` (Flow); `data/local/RoomTransactionRunner.kt — withTransaction` (dipakai check-in: penghuni + tagihan pertama atomik); `TagihanRepositoryImpl.tambahJikaBelumAda`; `TagihanRepositoryImpl.tambahJikaBelumAda` memakai `TagihanDao.insertAbaikanDuplikat` (`OnConflictStrategy.IGNORE`) dan indeks UNIQUE `(penghuniId, periode)` di `TagihanEntity`; `PembayaranDao.simpanDenganAlokasi` (`@Transaction`): satu pembayaran dan semua alokasinya tersimpan atomik | M0, F-01, F-02, F-03, F-11 |
 | 17 | DataStore (Preferences) / offline-first | ✓ | `data/preferences/SettingsDataStore.kt — SettingsDataStore`; `di/DataStoreModule.kt`; `ui/penghuni/CheckInViewModel.kt` membaca `jatuhTempoDefault` dari `SettingsRepository.pengaturan`; `TagihanViewModel` membaca `hariSebelum` dari `SettingsRepository.pengaturan`; `PenjadwalTagihanBerkala.jadwalkanBerkala` (`Constraints.NONE`, pembuatan tagihan tanpa jaringan); `BerandaViewModel` membaca `namaKos` dan `hariSebelum` dari `SettingsRepository.pengaturan` | M0, F-02, F-04, F-11, Beranda |
-| 18 | Device feature: permission + camera/media atau location | | Belum ada | |
-| 19 | WorkManager dan/atau Notification | ✓ | `worker/TagihanBerkalaWorker.kt — TagihanBerkalaWorker` (`@HiltWorker`, `CoroutineWorker`); `worker/PenjadwalTagihanBerkala.kt` (`PeriodicWorkRequestBuilder` 1 hari, `ExistingPeriodicWorkPolicy.KEEP`, `OneTimeWorkRequestBuilder`); `KostKuApp.kt — onCreate`, `workManagerConfiguration` (`HiltWorkerFactory`); `MainActivity.kt — onStart`. WorkManager terpenuhi, Notification menunggu F-05 | M0, F-11 |
-| 20 | Automated test: minimal satu unit test atau Compose UI test | ✓ | `SimpanKamarTest`, `KamarListViewModelTest` (F-01); `CheckInPenghuniTest`, `CheckOutPenghuniTest`, `HitungTagihanPertamaTest`, `CheckInViewModelTest` (F-02); `FakeRepositoryTest` (M0). Total 99 tes seluruh proyek lulus per 2026-12-17; `HitungStatusTagihanTest` (10 tes: SC-05, SC-08, filter); `BuatTagihanBerkalaTest` (8 tes: SC-03, BR-14, FR-33, Q-04, Q-12); `CatatPembayaranTest` (13 tes) dan `CatatPembayaranViewModelTest` (7 tes): SC-04, SC-05, SC-06, SC-07; `HitungRingkasanBerandaTest` (10 tes), `BerandaViewModelTest` (3 tes). Total 120 tes seluruh proyek lulus per 2026-12-18 | M0, F-01, F-02, F-03, F-04, F-11, Beranda |
+| 18 | Device feature: permission + camera/media atau location | ✓ | `MainActivity.kt` (meminta izin runtime `POST_NOTIFICATIONS` pada Android 13+) | F-05 |
+| 19 | WorkManager dan/atau Notification | ✓ | `worker/TagihanBerkalaWorker.kt — TagihanBerkalaWorker` (`@HiltWorker`, `CoroutineWorker`); `worker/PenjadwalTagihanBerkala.kt` (`PeriodicWorkRequestBuilder` 1 hari, `ExistingPeriodicWorkPolicy.KEEP`, `OneTimeWorkRequestBuilder`); `KostKuApp.kt — onCreate`, `workManagerConfiguration` (`HiltWorkerFactory`); `MainActivity.kt — onStart`; `worker/PengingatWorker.kt`, `worker/NotificationHelper.kt`, `worker/PenjadwalPengingat.kt` (WorkManager berkala dan instan, Notification channel dan builder, F-05) | M0, F-05, F-11 |
+| 20 | Automated test: minimal satu unit test atau Compose UI test | ✓ | `SimpanKamarTest`, `KamarListViewModelTest` (F-01); `CheckInPenghuniTest`, `CheckOutPenghuniTest`, `HitungTagihanPertamaTest`, `CheckInViewModelTest` (F-02); `FakeRepositoryTest` (M0). Total 99 tes seluruh proyek lulus per 2026-12-17; `HitungStatusTagihanTest` (10 tes: SC-05, SC-08, filter); `BuatTagihanBerkalaTest` (8 tes: SC-03, BR-14, FR-33, Q-04, Q-12); `CatatPembayaranTest` (13 tes) dan `CatatPembayaranViewModelTest` (7 tes): SC-04, SC-05, SC-06, SC-07; `HitungRingkasanBerandaTest` (10 tes), `BerandaViewModelTest` (3 tes); `PeriksaDanKirimPengingatTest`, `PenjadwalPengingatTest` (F-05). Total 125 tes seluruh proyek lulus per 2026-12-19 | M0, F-01, F-02, F-03, F-04, F-05, F-11, Beranda |
 | 21 | Compose animation / performance pass / polishing | ✓ | `ui/kamar/KamarListScreen.kt — KamarListContent` (`Modifier.animateItem()`, `AnimatedVisibility`); `ui/components/StatusBadge.kt` (`animateColorAsState`); `ui/penghuni/CheckInScreen.kt` (`AnimatedVisibility` petunjuk Q-01); `ui/components/StatusBadge.kt — StatusBadge` (`animateColorAsState`) dipakai `StatusTagihanBadge` | F-01, F-02, F-04 |
 
 ## Celah yang masih kosong
 | Topik | Usulan cara mengisi | Fitur yang cocok |
 |---|---|---|
-| 18. Device feature | Kamera (`TakePicture` + `FileProvider`) dengan izin runtime untuk foto bukti pembayaran; izin `POST_NOTIFICATIONS` (Android 13+) untuk pengingat | F-06, F-05 |
-| 19. Notification | WorkManager sudah terpenuhi oleh F-11. Sisanya `NotificationHelper` dan notifikasi ringkasan harian dengan izin `POST_NOTIFICATIONS`, memakai pola `@HiltWorker` yang sama | F-05 |
+| 18. Device feature | Kamera (`TakePicture` + `FileProvider`) dengan izin runtime untuk foto bukti pembayaran | F-06 |
 | 14. JSON | Bukti JSON nyata di backup/restore untuk melengkapi justifikasi | F-10 |
 
 ## Indeks laporan fitur
@@ -52,6 +51,7 @@ Catatan: nama di tabel ini harus sama persis dengan Class Diagram Section 7.6. B
 | F-02 | Manajemen penghuni | [fitur/F-02-manajemen-penghuni.md](fitur/F-02-manajemen-penghuni.md) | 2026-12-15 |
 | F-03 | Pencatatan pembayaran | [fitur/F-03-pencatatan-pembayaran.md](fitur/F-03-pencatatan-pembayaran.md) | 2026-12-17 |
 | F-04 | Pemantauan tunggakan | [fitur/F-04-pemantauan-tunggakan.md](fitur/F-04-pemantauan-tunggakan.md) | 2026-12-17 |
+| F-05 | Pengingat jatuh tempo | [fitur/F-05-pengingat-jatuh-tempo.md](fitur/F-05-pengingat-jatuh-tempo.md) | 2026-12-17 |
 | F-11 | Pembuatan tagihan otomatis | [fitur/F-11-pembuatan-tagihan-otomatis.md](fitur/F-11-pembuatan-tagihan-otomatis.md) | 2026-12-17 |
 | F-10 | Backup dan restore JSON | [fitur/F-10-backup-restore.md](fitur/F-10-backup-restore.md) | 2027-02-20 |
 | Beranda | Beranda (dashboard, D-05) | [fitur/BERANDA-dashboard.md](fitur/BERANDA-dashboard.md) | 2026-12-18 |
