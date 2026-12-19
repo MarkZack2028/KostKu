@@ -1,5 +1,11 @@
 package com.kostku.ui.pembayaran
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +30,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -33,13 +40,20 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kostku.R
@@ -56,10 +70,12 @@ import com.kostku.ui.theme.KostKuTheme
 import com.kostku.util.formatPeriode
 import com.kostku.util.formatRupiah
 import com.kostku.util.formatTanggal
+import kotlinx.coroutines.launch
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** Layar 10 Catat Pembayaran (US-06, UC-09). */
+/** Layar 10 Catat Pembayaran (US-06, UC-09, UC-10). */
 @Composable
 fun CatatPembayaranScreen(
     onKembali: () -> Unit,
@@ -68,6 +84,67 @@ fun CatatPembayaranScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pathSementara by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val pesanIzinDitolak = stringResource(R.string.izin_kamera_ditolak)
+    val pesanKameraGagal = stringResource(R.string.kamera_gagal_dibuka)
+
+    val launcherKamera = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+    ) { berhasil ->
+        val path = pathSementara
+        pathSementara = null
+        if (path != null) {
+            if (berhasil) {
+                viewModel.ubahFotoPath(path)
+            } else {
+                viewModel.hapusBerkasSementara(path)
+            }
+        }
+    }
+
+    val launcherGaleri = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.pilihFotoDariGaleri {
+                runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+            }
+        }
+    }
+
+    fun bukaKamera() {
+        val path = viewModel.buatPathFotoBaru()
+        pathSementara = path
+        runCatching {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(path))
+            launcherKamera.launch(uri)
+        }.onFailure {
+            pathSementara = null
+            viewModel.hapusBerkasSementara(path)
+            scope.launch { snackbarHostState.showSnackbar(pesanKameraGagal) }
+        }
+    }
+
+    val launcherIzinKamera = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { diizinkan ->
+        if (diizinkan) {
+            bukaKamera()
+        } else {
+            scope.launch { snackbarHostState.showSnackbar(pesanIzinDitolak) }
+        }
+    }
+
+    fun mintaAmbilFoto() {
+        val sudahDiizinkan = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CAMERA,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (sudahDiizinkan) bukaKamera() else launcherIzinKamera.launch(Manifest.permission.CAMERA)
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -89,6 +166,11 @@ fun CatatPembayaranScreen(
         onNominalBerubah = viewModel::ubahNominal,
         onTanggalBayarBerubah = viewModel::ubahTanggalBayar,
         onMetodeBerubah = viewModel::ubahMetode,
+        onAmbilFoto = ::mintaAmbilFoto,
+        onPilihDariGaleri = {
+            launcherGaleri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        },
+        onHapusFoto = viewModel::hapusFoto,
         onSimpan = viewModel::simpan,
         onKembali = onKembali,
     )
@@ -102,6 +184,9 @@ fun CatatPembayaranContent(
     onNominalBerubah: (String) -> Unit,
     onTanggalBayarBerubah: (LocalDate) -> Unit,
     onMetodeBerubah: (MetodePembayaran) -> Unit,
+    onAmbilFoto: () -> Unit,
+    onPilihDariGaleri: () -> Unit,
+    onHapusFoto: () -> Unit,
     onSimpan: () -> Unit,
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
@@ -150,6 +235,9 @@ fun CatatPembayaranContent(
                     onNominalBerubah = onNominalBerubah,
                     onTanggalBayarBerubah = onTanggalBayarBerubah,
                     onMetodeBerubah = onMetodeBerubah,
+                    onAmbilFoto = onAmbilFoto,
+                    onPilihDariGaleri = onPilihDariGaleri,
+                    onHapusFoto = onHapusFoto,
                     onSimpan = onSimpan,
                 )
             }
@@ -165,6 +253,9 @@ private fun IsiFormPembayaran(
     onNominalBerubah: (String) -> Unit,
     onTanggalBayarBerubah: (LocalDate) -> Unit,
     onMetodeBerubah: (MetodePembayaran) -> Unit,
+    onAmbilFoto: () -> Unit,
+    onPilihDariGaleri: () -> Unit,
+    onHapusFoto: () -> Unit,
     onSimpan: () -> Unit,
 ) {
     val galat = uiState.galat
@@ -251,6 +342,47 @@ private fun IsiFormPembayaran(
             }
         }
 
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil),
+                modifier = Modifier.padding(Dimens.Jarak),
+            ) {
+                Text(stringResource(R.string.bagian_bukti_pembayaran), style = MaterialTheme.typography.titleMedium)
+                val fotoPath = uiState.fotoPath
+                AnimatedVisibility(visible = fotoPath != null) {
+                    fotoPath?.let { path ->
+                        FotoBuktiLokal(fotoPath = path, tinggi = Dimens.TinggiPratinjauFoto)
+                    }
+                }
+                OutlinedButton(
+                    onClick = onAmbilFoto,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.UkuranSentuhMinimum),
+                ) {
+                    Text(
+                        stringResource(
+                            if (fotoPath == null) R.string.aksi_ambil_foto_bukti else R.string.aksi_ambil_ulang_foto,
+                        ),
+                    )
+                }
+                OutlinedButton(
+                    onClick = onPilihDariGaleri,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.UkuranSentuhMinimum),
+                ) { Text(stringResource(R.string.aksi_pilih_dari_galeri)) }
+                if (fotoPath != null) {
+                    OutlinedButton(
+                        onClick = onHapusFoto,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Dimens.UkuranSentuhMinimum),
+                    ) { Text(stringResource(R.string.aksi_hapus_foto)) }
+                }
+            }
+        }
+
         Button(
             onClick = onSimpan,
             enabled = !uiState.isMenyimpan,
@@ -317,6 +449,9 @@ private fun CatatPembayaranPreview() {
             onNominalBerubah = {},
             onTanggalBayarBerubah = {},
             onMetodeBerubah = {},
+            onAmbilFoto = {},
+            onPilihDariGaleri = {},
+            onHapusFoto = {},
             onSimpan = {},
             onKembali = {},
         )

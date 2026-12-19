@@ -1,5 +1,6 @@
 package com.kostku.ui.navigation
 
+import com.kostku.ui.pembayaran.DetailPembayaranScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -141,6 +142,7 @@ fun KostKuNavHost(
                 onKembali = { navController.popBackStack() },
                 onCheckOut = { penghuniId -> navController.navigate(Screen.CheckOut.buatRute(penghuniId)) },
                 onCatatPembayaran = { penghuniId -> navController.navigate(Screen.CatatPembayaran.buatRute(penghuniId)) },
+                onPilihPembayaran = { pembayaranId -> navController.navigate(Screen.DetailPembayaran.buatRute(pembayaranId)) },
                 pesanMasuk = pesan,
                 onPesanDitampilkan = { entry.hapusPesanMasuk() },
             )
@@ -158,7 +160,9 @@ fun KostKuNavHost(
             route = Screen.DetailPembayaran.route,
             arguments = listOf(navArgument(Screen.DetailPembayaran.ARG_PEMBAYARAN_ID) { type = NavType.LongType }),
         ) {
-            PlaceholderScreen(stringResource(R.string.judul_detail_pembayaran), "F-03, F-06")
+            DetailPembayaranScreen(
+                onKembali = { navController.popBackStack() },
+            )
         }
         composable(Screen.Backup.route) {
             BackupScreen()

@@ -63,4 +63,8 @@ object Dimens {
 
     /** Ukuran sentuh minimum aksesibilitas Android. */
     val UkuranSentuhMinimum = 48.dp
+
+    /** Tinggi pratinjau foto bukti pembayaran di form dan layar detail */
+    val TinggiPratinjauFoto = 180.dp
+    val TinggiMaksFotoDetail = 320.dp
 }

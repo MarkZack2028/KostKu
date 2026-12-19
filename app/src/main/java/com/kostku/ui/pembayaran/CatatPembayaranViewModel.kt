@@ -7,11 +7,13 @@ import com.kostku.domain.model.TagihanDenganSisa
 import com.kostku.domain.model.denganSisa
 import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
+import com.kostku.domain.repository.PenyimpananFotoBukti
 import com.kostku.domain.repository.TagihanRepository
 import com.kostku.domain.usecase.CatatPembayaran
 import com.kostku.domain.usecase.GalatPembayaran
 import com.kostku.domain.usecase.HasilCatatPembayaran
 import com.kostku.ui.base.BaseViewModel
+import com.kostku.ui.base.UiEvent
 import com.kostku.ui.navigation.Screen
 import com.kostku.util.PenyediaTanggal
 import com.kostku.util.formatRupiah
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import java.io.InputStream
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -35,6 +38,8 @@ data class CatatPembayaranUiState(
     val nominal: String = "",
     val tanggalBayar: LocalDate? = null,
     val metode: MetodePembayaran = MetodePembayaran.TUNAI,
+    /** path berkas foto bukti sementara sebelum pembayaran disimpan. Opsional (BR-10). */
+    val fotoPath: String? = null,
     val galat: GalatPembayaran? = null,
     /** Terisi setelah pembayaran tersimpan. Layar lalu kembali dan menampilkan pesan ini. */
     val pesanSelesai: String? = null,
@@ -44,7 +49,7 @@ data class CatatPembayaranUiState(
         get() = tagihanBelumLunas.filter { it.tagihan.id in tagihanDipilih }.sumOf { it.sisa }
 }
 
-/** Layar 10 Catat Pembayaran (US-06, UC-09, FR-09, FR-28, FR-30, FR-31). */
+/** Layar 10 Catat Pembayaran (US-06, UC-09, FR-09, FR-28, FR-30, FR-31, F-06). */
 @HiltViewModel
 class CatatPembayaranViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -53,6 +58,7 @@ class CatatPembayaranViewModel @Inject constructor(
     pembayaranRepository: PembayaranRepository,
     penyediaTanggal: PenyediaTanggal,
     private val catatPembayaran: CatatPembayaran,
+    private val penyimpananFotoBukti: PenyimpananFotoBukti,
 ) : BaseViewModel() {
 
     private val penghuniId: Long = requireNotNull(savedStateHandle.get<Long>(Screen.CatatPembayaran.ARG_PENGHUNI_ID)) {
@@ -113,6 +119,40 @@ class CatatPembayaranViewModel @Inject constructor(
 
     fun ubahMetode(nilai: MetodePembayaran) = _uiState.update { it.copy(metode = nilai) }
 
+    /** menyiapkan path berkas baru sebelum kamera dibuka. */
+    fun buatPathFotoBaru(): String = penyimpananFotoBukti.buatPathBaru()
+
+    /**  mengganti path foto bukti. Berkas foto lama yang belum tersimpan ikut dihapus. */
+    fun ubahFotoPath(path: String) {
+        val lama = _uiState.value.fotoPath
+        if (lama != null && lama != path) penyimpananFotoBukti.hapus(lama)
+        _uiState.update { it.copy(fotoPath = path) }
+    }
+
+    /**  menyalin gambar yang dipilih dari galeri ke berkas internal aplikasi. */
+    fun pilihFotoDariGaleri(buka: () -> InputStream?) {
+        launchSafely {
+            val stream = buka()
+            val path = stream?.let { penyimpananFotoBukti.salinDariStream(it) }
+            if (path != null) {
+                ubahFotoPath(path)
+            } else {
+                kirimEvent(UiEvent.TampilkanPesan(PESAN_GAMBAR_TIDAK_VALID))
+            }
+        }
+    }
+
+    /**  menghapus berkas sementara jika pengguna membatalkan kamera. */
+    fun hapusBerkasSementara(path: String) {
+        if (_uiState.value.fotoPath != path) penyimpananFotoBukti.hapus(path)
+    }
+
+    /**  menghapus foto bukti yang dipilih dari form. */
+    fun hapusFoto() {
+        _uiState.value.fotoPath?.let { penyimpananFotoBukti.hapus(it) }
+        _uiState.update { it.copy(fotoPath = null) }
+    }
+
     fun simpan() {
         val state = _uiState.value
         if (state.isMenyimpan) return
@@ -124,6 +164,7 @@ class CatatPembayaranViewModel @Inject constructor(
                 nominal = state.nominal.toLongOrNull(),
                 tanggalBayar = state.tanggalBayar,
                 metode = state.metode,
+                fotoPath = state.fotoPath,
             )
             when (hasil) {
                 is HasilCatatPembayaran.Berhasil -> _uiState.update {
@@ -141,5 +182,6 @@ class CatatPembayaranViewModel @Inject constructor(
     private companion object {
         /** 12 digit cukup untuk ratusan miliar rupiah dan aman untuk Long. */
         const val BATAS_DIGIT_NOMINAL = 12
+        const val PESAN_GAMBAR_TIDAK_VALID = "Gambar tidak bisa dipakai. Pilih gambar lain atau ambil foto."
     }
 }

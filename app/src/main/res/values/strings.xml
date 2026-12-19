@@ -154,6 +154,23 @@
     <string name="galat_nominal_melebihi_sisa">Nominal melebihi sisa tagihan.</string>
     <string name="galat_tanggal_bayar_kosong">Tanggal bayar wajib diisi.</string>
 
+    <!-- F-06 Foto bukti pembayaran -->
+    <string name="bagian_bukti_pembayaran">Bukti pembayaran (opsional)</string>
+    <string name="aksi_ambil_foto_bukti">Ambil Foto Bukti</string>
+    <string name="aksi_ambil_ulang_foto">Ambil Ulang</string>
+    <string name="aksi_hapus_foto">Hapus Foto</string>
+    <string name="aksi_tutup">Tutup</string>
+    <string name="desc_foto_bukti">Foto bukti pembayaran</string>
+    <string name="izin_kamera_ditolak">Izin kamera ditolak. Pembayaran tetap bisa disimpan tanpa foto bukti.</string>
+    <string name="kamera_gagal_dibuka">Gagal membuka kamera. Coba lagi.</string>
+    <string name="label_ada_bukti">Ada bukti</string>
+    <string name="bagian_alokasi_tagihan">Alokasi ke tagihan</string>
+    <string name="label_catatan_pembayaran">Catatan</string>
+    <string name="pembayaran_tidak_ditemukan">Pembayaran tidak ditemukan.</string>
+    <string name="tidak_ada_foto_bukti">Tidak ada foto bukti untuk pembayaran ini.</string>
+    <string name="berkas_foto_hilang">Berkas foto bukti tidak ditemukan di perangkat.</string>
+    <string name="petunjuk_ketuk_perbesar">Ketuk foto untuk memperbesar</string>
+
     <!-- F-10 Backup dan Restore -->
     <string name="cadangkan_data_judul">Cadangkan Data (JSON)</string>
     <string name="cadangkan_data_deskripsi">Ekspor seluruh data kamar, penghuni, tagihan, pembayaran, dan pengaturan ke berkas JSON untuk disimpan atau dipindahkan ke perangkat lain.</string>
@@ -192,4 +209,5 @@
     <string name="beranda_belum_ada_aktivitas">Belum ada pembayaran.</string>
     <string name="beranda_buka_pengingat">Buka pusat pengingat (%1$d notifikasi)</string>
     <string name="beranda_tanpa_notifikasi">Buka pusat pengingat</string>
+    <string name="aksi_pilih_dari_galeri">Pilih dari Galeri</string>
 </resources>

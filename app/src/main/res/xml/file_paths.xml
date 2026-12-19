@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    F-06 Foto bukti pembayaran (FR-13, BR-10).
+    Folder yang boleh dibagikan ke aplikasi kamera lewat FileProvider.
+    Foto disimpan di penyimpanan internal aplikasi: filesDir/bukti_pembayaran/
+-->
+<paths>
+    <files-path
+        name="bukti_pembayaran"
+        path="bukti_pembayaran/" />
+</paths>

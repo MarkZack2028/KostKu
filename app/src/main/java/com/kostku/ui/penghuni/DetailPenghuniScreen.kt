@@ -59,6 +59,7 @@ fun DetailPenghuniScreen(
     onKembali: () -> Unit,
     onCheckOut: (Long) -> Unit,
     onCatatPembayaran: (Long) -> Unit,
+    onPilihPembayaran: (Long) -> Unit,
     pesanMasuk: String?,
     onPesanDitampilkan: () -> Unit,
     viewModel: DetailPenghuniViewModel = hiltViewModel(),
@@ -88,6 +89,7 @@ fun DetailPenghuniScreen(
         onKembali = onKembali,
         onCheckOut = onCheckOut,
         onCatatPembayaran = onCatatPembayaran,
+        onPilihPembayaran = onPilihPembayaran,
     )
 }
 
@@ -98,6 +100,7 @@ fun DetailPenghuniContent(
     onKembali: () -> Unit,
     onCheckOut: (Long) -> Unit,
     onCatatPembayaran: (Long) -> Unit,
+    onPilihPembayaran: (Long) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -136,6 +139,7 @@ fun DetailPenghuniContent(
                     uiState = uiState,
                     onCheckOut = { onCheckOut(penghuni.id) },
                     onCatatPembayaran = { onCatatPembayaran(penghuni.id) },
+                    onPilihPembayaran = onPilihPembayaran,
                 )
             }
         }
@@ -148,6 +152,7 @@ private fun IsiDetailPenghuni(
     uiState: DetailPenghuniUiState,
     onCheckOut: () -> Unit,
     onCatatPembayaran: () -> Unit,
+    onPilihPembayaran: (Long) -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(Dimens.Jarak),
@@ -214,7 +219,10 @@ private fun IsiDetailPenghuni(
                 if (uiState.riwayatPembayaran.isEmpty()) {
                     Text(stringResource(R.string.belum_ada_pembayaran), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    DaftarRiwayatPembayaran(uiState.riwayatPembayaran)
+                    DaftarRiwayatPembayaran(
+                        daftar = uiState.riwayatPembayaran,
+                        onPilihPembayaran = onPilihPembayaran,
+                    )
                 }
             }
         }
@@ -274,6 +282,7 @@ private fun DetailPenghuniKeluarPreview() {
             onKembali = {},
             onCheckOut = {},
             onCatatPembayaran = {},
+            onPilihPembayaran = {},
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.kostku.di
 
+import com.kostku.data.local.PenyimpananFotoBuktiAndroid
 import com.kostku.data.local.RoomTransactionRunner
 import com.kostku.data.preferences.SettingsDataStore
 import com.kostku.data.repository.BackupRepositoryImpl
@@ -11,6 +12,7 @@ import com.kostku.domain.repository.BackupRepository
 import com.kostku.domain.repository.KamarRepository
 import com.kostku.domain.repository.PembayaranRepository
 import com.kostku.domain.repository.PenghuniRepository
+import com.kostku.domain.repository.PenyimpananFotoBukti
 import com.kostku.domain.repository.SettingsRepository
 import com.kostku.domain.repository.TagihanRepository
 import com.kostku.domain.repository.TransactionRunner
@@ -51,4 +53,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPenyimpananFotoBukti(impl: PenyimpananFotoBuktiAndroid): PenyimpananFotoBukti
 }
