@@ -34,9 +34,13 @@ class PenjadwalPengingat @Inject constructor(
         )
     }
 
+
     fun jalankanSekarang() {
         val permintaan = OneTimeWorkRequestBuilder<PengingatWorker>().build()
         workManager.enqueueUniqueWork(NAMA_PEKERJAAN_SEGERA, ExistingWorkPolicy.REPLACE, permintaan)
+    }
+    fun batalkanPengingatHarian() {
+        workManager.cancelUniqueWork(NAMA_PEKERJAAN_PENGINGAT)
     }
 
     companion object {

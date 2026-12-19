@@ -14,11 +14,18 @@ import com.kostku.ui.theme.KostKuTheme
 import com.kostku.worker.PenjadwalTagihanBerkala
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.kostku.domain.model.Pengaturan
+import com.kostku.domain.model.TemaAplikasi
+import com.kostku.domain.repository.SettingsRepository
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var penjadwalTagihanBerkala: PenjadwalTagihanBerkala
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -38,8 +45,19 @@ class MainActivity : ComponentActivity() {
 
         val navigateTo = intent?.getStringExtra("navigate_to")
 
+
         setContent {
-            KostKuTheme {
+            val pengaturan by settingsRepository.pengaturan.collectAsState(
+                initial = Pengaturan()
+            )
+
+            val darkTheme = when (pengaturan.tema) {
+                TemaAplikasi.SISTEM -> isSystemInDarkTheme()
+                TemaAplikasi.TERANG -> false
+                TemaAplikasi.GELAP -> true
+            }
+
+            KostKuTheme(darkTheme = darkTheme) {
                 KostKuRoot(intentNavTo = navigateTo)
             }
         }
