@@ -1,6 +1,7 @@
 package com.kostku.data.fake
 
 import com.kostku.domain.repository.PenyimpananFotoBukti
+import java.io.InputStream
 
 /**
  * Implementasi [PenyimpananFotoBukti] di memori untuk unit test dan preview.
@@ -19,6 +20,11 @@ class FakePenyimpananFotoBukti(
         val path = "/fake/bukti_pembayaran/bukti_${nomorBerikutnya++}.jpg"
         berkasAda += path
         return path
+    }
+
+    override suspend fun salinDariStream(masukan: InputStream): String? {
+        val isi = masukan.use { it.readBytes() }
+        return if (isi.isEmpty()) null else buatPathBaru()
     }
 
     override fun fileAda(path: String): Boolean = path in berkasAda

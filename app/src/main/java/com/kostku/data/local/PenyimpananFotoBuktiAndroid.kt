@@ -3,7 +3,11 @@ package com.kostku.data.local
 import android.content.Context
 import com.kostku.domain.repository.PenyimpananFotoBukti
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,7 +18,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class PenyimpananFotoBuktiAndroid @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : PenyimpananFotoBukti {
 
     private val folder: File
@@ -22,6 +26,27 @@ class PenyimpananFotoBuktiAndroid @Inject constructor(
 
     override fun buatPathBaru(): String =
         File(folder, "bukti_${System.currentTimeMillis()}.jpg").absolutePath
+
+    override suspend fun salinDariStream(masukan: InputStream): String? = withContext(Dispatchers.IO) {
+        val path = buatPathBaru()
+        val berkasTujuan = File(path)
+        try {
+            masukan.use { input ->
+                berkasTujuan.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            }
+            if (fileAda(path)) {
+                path
+            } else {
+                hapus(path)
+                null
+            }
+        } catch (_: IOException) {
+            hapus(path)
+            null
+        }
+    }
 
     override fun fileAda(path: String): Boolean {
         val berkas = File(path)

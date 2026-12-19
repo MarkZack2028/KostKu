@@ -204,4 +204,5 @@
     <string name="beranda_belum_ada_aktivitas">Belum ada pembayaran.</string>
     <string name="beranda_buka_pengingat">Buka pusat pengingat (%1$d notifikasi)</string>
     <string name="beranda_tanpa_notifikasi">Buka pusat pengingat</string>
+    <string name="aksi_pilih_dari_galeri">Pilih dari Galeri</string>
 </resources>

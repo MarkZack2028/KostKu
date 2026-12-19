@@ -12,6 +12,7 @@ import com.kostku.domain.model.Penghuni
 import com.kostku.domain.model.Tagihan
 import com.kostku.domain.usecase.CatatPembayaran
 import com.kostku.domain.usecase.GalatPembayaran
+import com.kostku.ui.base.UiEvent
 import com.kostku.ui.navigation.Screen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +28,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -164,5 +166,52 @@ class CatatPembayaranViewModelTest {
 
         assertNull(viewModel.uiState.value.fotoPath)
         assertTrue(path in penyimpananFotoBukti.berkasDihapus)
+    }
+
+    @Test
+    fun `F-06 gambar valid dari galeri mengisi fotoPath dan ikut tersimpan saat simpan`() = runTest {
+        val viewModel = buatViewModel()
+        val isiGambar = byteArrayOf(1, 2, 3, 4)
+
+        viewModel.pilihFotoDariGaleri { ByteArrayInputStream(isiGambar) }
+
+        val pathTersalin = viewModel.uiState.value.fotoPath
+        assertNotNull(pathTersalin)
+        viewModel.simpan()
+        assertEquals(pathTersalin, pembayaranRepository.observePembayaranByPenghuni(12).first().single().fotoPath)
+    }
+
+    @Test
+    fun `F-06 gambar kosong dari galeri membiarkan fotoPath null dan mengirim pesan`() = runTest {
+        val viewModel = buatViewModel()
+
+        viewModel.pilihFotoDariGaleri { ByteArrayInputStream(ByteArray(0)) }
+
+        assertNull(viewModel.uiState.value.fotoPath)
+        val event = viewModel.events.first()
+        assertTrue(event is UiEvent.TampilkanPesan)
+    }
+
+    @Test
+    fun `F-06 buka stream null membiarkan fotoPath null dan mengirim pesan`() = runTest {
+        val viewModel = buatViewModel()
+
+        viewModel.pilihFotoDariGaleri { null }
+
+        assertNull(viewModel.uiState.value.fotoPath)
+        val event = viewModel.events.first()
+        assertTrue(event is UiEvent.TampilkanPesan)
+    }
+
+    @Test
+    fun `F-06 memilih gambar dari galeri setelah foto kamera menghapus berkas lama`() = runTest {
+        val viewModel = buatViewModel()
+        val pathKamera = viewModel.buatPathFotoBaru()
+        viewModel.ubahFotoPath(pathKamera)
+
+        viewModel.pilihFotoDariGaleri { ByteArrayInputStream(byteArrayOf(1, 2, 3)) }
+
+        assertNotNull(viewModel.uiState.value.fotoPath)
+        assertTrue(pathKamera in penyimpananFotoBukti.berkasDihapus)
     }
 }

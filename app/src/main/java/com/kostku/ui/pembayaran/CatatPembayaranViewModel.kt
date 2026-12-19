@@ -13,6 +13,7 @@ import com.kostku.domain.usecase.CatatPembayaran
 import com.kostku.domain.usecase.GalatPembayaran
 import com.kostku.domain.usecase.HasilCatatPembayaran
 import com.kostku.ui.base.BaseViewModel
+import com.kostku.ui.base.UiEvent
 import com.kostku.ui.navigation.Screen
 import com.kostku.util.PenyediaTanggal
 import com.kostku.util.formatRupiah
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
+import java.io.InputStream
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -120,19 +122,32 @@ class CatatPembayaranViewModel @Inject constructor(
     /** menyiapkan path berkas baru sebelum kamera dibuka. */
     fun buatPathFotoBaru(): String = penyimpananFotoBukti.buatPathBaru()
 
-    /** mengganti path foto bukti. Berkas foto lama yang belum tersimpan ikut dihapus. */
+    /**  mengganti path foto bukti. Berkas foto lama yang belum tersimpan ikut dihapus. */
     fun ubahFotoPath(path: String) {
         val lama = _uiState.value.fotoPath
         if (lama != null && lama != path) penyimpananFotoBukti.hapus(lama)
         _uiState.update { it.copy(fotoPath = path) }
     }
 
-    /** menghapus berkas sementara jika pengguna membatalkan kamera. */
+    /**  menyalin gambar yang dipilih dari galeri ke berkas internal aplikasi. */
+    fun pilihFotoDariGaleri(buka: () -> InputStream?) {
+        launchSafely {
+            val stream = buka()
+            val path = stream?.let { penyimpananFotoBukti.salinDariStream(it) }
+            if (path != null) {
+                ubahFotoPath(path)
+            } else {
+                kirimEvent(UiEvent.TampilkanPesan(PESAN_GAMBAR_TIDAK_VALID))
+            }
+        }
+    }
+
+    /**  menghapus berkas sementara jika pengguna membatalkan kamera. */
     fun hapusBerkasSementara(path: String) {
         if (_uiState.value.fotoPath != path) penyimpananFotoBukti.hapus(path)
     }
 
-    /** menghapus foto bukti yang dipilih dari form. */
+    /**  menghapus foto bukti yang dipilih dari form. */
     fun hapusFoto() {
         _uiState.value.fotoPath?.let { penyimpananFotoBukti.hapus(it) }
         _uiState.update { it.copy(fotoPath = null) }
@@ -167,5 +182,6 @@ class CatatPembayaranViewModel @Inject constructor(
     private companion object {
         /** 12 digit cukup untuk ratusan miliar rupiah dan aman untuk Long. */
         const val BATAS_DIGIT_NOMINAL = 12
+        const val PESAN_GAMBAR_TIDAK_VALID = "Gambar tidak bisa dipakai. Pilih gambar lain atau ambil foto."
     }
 }

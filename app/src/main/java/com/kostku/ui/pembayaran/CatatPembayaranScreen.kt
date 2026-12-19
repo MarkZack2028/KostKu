@@ -3,6 +3,7 @@ package com.kostku.ui.pembayaran
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -104,6 +105,16 @@ fun CatatPembayaranScreen(
         }
     }
 
+    val launcherGaleri = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.pilihFotoDariGaleri {
+                runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+            }
+        }
+    }
+
     fun bukaKamera() {
         val path = viewModel.buatPathFotoBaru()
         pathSementara = path
@@ -156,6 +167,9 @@ fun CatatPembayaranScreen(
         onTanggalBayarBerubah = viewModel::ubahTanggalBayar,
         onMetodeBerubah = viewModel::ubahMetode,
         onAmbilFoto = ::mintaAmbilFoto,
+        onPilihDariGaleri = {
+            launcherGaleri.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        },
         onHapusFoto = viewModel::hapusFoto,
         onSimpan = viewModel::simpan,
         onKembali = onKembali,
@@ -171,6 +185,7 @@ fun CatatPembayaranContent(
     onTanggalBayarBerubah: (LocalDate) -> Unit,
     onMetodeBerubah: (MetodePembayaran) -> Unit,
     onAmbilFoto: () -> Unit,
+    onPilihDariGaleri: () -> Unit,
     onHapusFoto: () -> Unit,
     onSimpan: () -> Unit,
     onKembali: () -> Unit,
@@ -221,6 +236,7 @@ fun CatatPembayaranContent(
                     onTanggalBayarBerubah = onTanggalBayarBerubah,
                     onMetodeBerubah = onMetodeBerubah,
                     onAmbilFoto = onAmbilFoto,
+                    onPilihDariGaleri = onPilihDariGaleri,
                     onHapusFoto = onHapusFoto,
                     onSimpan = onSimpan,
                 )
@@ -238,6 +254,7 @@ private fun IsiFormPembayaran(
     onTanggalBayarBerubah: (LocalDate) -> Unit,
     onMetodeBerubah: (MetodePembayaran) -> Unit,
     onAmbilFoto: () -> Unit,
+    onPilihDariGaleri: () -> Unit,
     onHapusFoto: () -> Unit,
     onSimpan: () -> Unit,
 ) {
@@ -337,28 +354,31 @@ private fun IsiFormPembayaran(
                         FotoBuktiLokal(fotoPath = path, tinggi = Dimens.TinggiPratinjauFoto)
                     }
                 }
-                if (fotoPath == null) {
+                OutlinedButton(
+                    onClick = onAmbilFoto,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.UkuranSentuhMinimum),
+                ) {
+                    Text(
+                        stringResource(
+                            if (fotoPath == null) R.string.aksi_ambil_foto_bukti else R.string.aksi_ambil_ulang_foto,
+                        ),
+                    )
+                }
+                OutlinedButton(
+                    onClick = onPilihDariGaleri,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.UkuranSentuhMinimum),
+                ) { Text(stringResource(R.string.aksi_pilih_dari_galeri)) }
+                if (fotoPath != null) {
                     OutlinedButton(
-                        onClick = onAmbilFoto,
+                        onClick = onHapusFoto,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = Dimens.UkuranSentuhMinimum),
-                    ) { Text(stringResource(R.string.aksi_ambil_foto_bukti)) }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.JarakKecil)) {
-                        OutlinedButton(
-                            onClick = onAmbilFoto,
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = Dimens.UkuranSentuhMinimum),
-                        ) { Text(stringResource(R.string.aksi_ambil_ulang_foto)) }
-                        OutlinedButton(
-                            onClick = onHapusFoto,
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = Dimens.UkuranSentuhMinimum),
-                        ) { Text(stringResource(R.string.aksi_hapus_foto)) }
-                    }
+                    ) { Text(stringResource(R.string.aksi_hapus_foto)) }
                 }
             }
         }
@@ -430,6 +450,7 @@ private fun CatatPembayaranPreview() {
             onTanggalBayarBerubah = {},
             onMetodeBerubah = {},
             onAmbilFoto = {},
+            onPilihDariGaleri = {},
             onHapusFoto = {},
             onSimpan = {},
             onKembali = {},
