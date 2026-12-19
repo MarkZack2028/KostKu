@@ -471,6 +471,21 @@ classDiagram
     BaseViewModel <|-- BackupViewModel
     BackupViewModel --> EksporBackupJson
     BackupViewModel --> ImporBackupJson
+
+    %% F-06 Foto bukti pembayaran
+    class PenyimpananFotoBukti {
+        <<interface>>
+        +buatPathBaru() String
+        +salinDariStream(InputStream) String?
+        +fileAda(path) Boolean
+        +hapus(path)
+    }
+    PenyimpananFotoBukti <|.. PenyimpananFotoBuktiAndroid
+    PenyimpananFotoBukti <|.. FakePenyimpananFotoBukti
+    class DetailPembayaranViewModel
+    BaseViewModel <|-- DetailPembayaranViewModel
+    CatatPembayaranViewModel --> PenyimpananFotoBukti
+    DetailPembayaranViewModel --> PenyimpananFotoBukti
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.
