@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.YearMonth
 import javax.inject.Inject
 
@@ -38,7 +39,12 @@ data class TagihanItemUi(
     val status: StatusTagihan,
     /** Penanda tampilan "Jatuh tempo" (keputusan D-01), bukan status. */
     val akanJatuhTempo: Boolean,
-)
+    /** Waktu terakhir pemilik mengingatkan lewat WhatsApp, null jika belum pernah (FR-39). */
+    val terakhirDiingatkan: LocalDateTime? = null,
+) {
+    /** Tombol WhatsApp hanya untuk tagihan yang belum lunas (BR-16). Penghuni check-out tetap boleh diingatkan. */
+    val bisaDiingatkan: Boolean get() = status != StatusTagihan.LUNAS
+}
 
 data class TagihanUiState(
     val isLoading: Boolean = true,
@@ -98,6 +104,7 @@ class TagihanViewModel @Inject constructor(
                     tanggalJatuhTempo = item.tagihan.tanggalJatuhTempo,
                     status = hitungStatusTagihan(item, hariIni),
                     akanJatuhTempo = hitungStatusTagihan.akanJatuhTempo(item, hariIni, pengaturan.hariSebelum),
+                    terakhirDiingatkan = item.tagihan.terakhirDiingatkan,
                 )
             }
         }

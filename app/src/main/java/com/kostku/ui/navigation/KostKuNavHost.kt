@@ -37,6 +37,7 @@ import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
 import com.kostku.ui.tagihan.TagihanScreen
+import com.kostku.ui.whatsapp.PratinjauWhatsAppScreen
 import com.kostku.ui.theme.Dimens
 
 /**
@@ -75,6 +76,16 @@ fun KostKuNavHost(
         composable(Screen.Tagihan.route) {
             TagihanScreen(
                 onPilihPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+                onKirimWhatsApp = { tagihanId -> navController.navigate(Screen.PratinjauWhatsApp.buatRute(tagihanId)) },
+            )
+        }
+        composable(
+            route = Screen.PratinjauWhatsApp.route,
+            arguments = listOf(navArgument(Screen.PratinjauWhatsApp.ARG_TAGIHAN_ID) { type = NavType.LongType }),
+        ) {
+            PratinjauWhatsAppScreen(
+                onKembali = { navController.popBackStack() },
+                onLengkapiNomor = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
             )
         }
         composable(Screen.Rekap.route) {
