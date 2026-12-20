@@ -1,6 +1,7 @@
 package com.kostku.util
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 /**
@@ -10,9 +11,14 @@ import javax.inject.Inject
  */
 interface PenyediaTanggal {
     fun hariIni(): LocalDate
+
+    /** Tanggal dan jam saat ini, dipakai mencatat waktu terakhir diingatkan (F-12, BR-17). */
+    fun sekarang(): LocalDateTime
 }
 
 /** Implementasi produksi: membaca jam sistem perangkat. */
 class PenyediaTanggalSistem @Inject constructor() : PenyediaTanggal {
     override fun hariIni(): LocalDate = LocalDate.now()
+
+    override fun sekarang(): LocalDateTime = LocalDateTime.now()
 }

@@ -320,6 +320,7 @@ classDiagram
     class PenyediaTanggal {
         <<interface>>
         +hariIni() LocalDate
+        +sekarang() LocalDateTime
     }
     PenyediaTanggal <|.. PenyediaTanggalSistem
     PenyediaTanggal <|.. FakePenyediaTanggal
@@ -486,6 +487,53 @@ classDiagram
     BaseViewModel <|-- DetailPembayaranViewModel
     CatatPembayaranViewModel --> PenyimpananFotoBukti
     DetailPembayaranViewModel --> PenyimpananFotoBukti
+    %% F-12 Pengingat WhatsApp
+    class PratinjauWhatsApp {
+        <<sealed interface>>
+    }
+    class Siap
+    class NomorTidakValid
+    class SudahLunas
+    class TidakDitemukan
+    PratinjauWhatsApp <|.. Siap
+    PratinjauWhatsApp <|.. NomorTidakValid
+    PratinjauWhatsApp <|.. SudahLunas
+    PratinjauWhatsApp <|.. TidakDitemukan
+    class SiapkanPengingatWhatsApp {
+        +invoke(tagihanId) PratinjauWhatsApp
+    }
+    class SusunPesanWhatsApp {
+        +invoke(status, pengaturan, data) String
+        +isiPlaceholder(template, data) String
+    }
+    class DataPesanWhatsApp
+    class CatatWaktuDiingatkan {
+        +invoke(tagihanId) Boolean
+    }
+    class TautanWhatsApp {
+        <<object>>
+        +buat(nomor62, pesan) String
+    }
+    class PratinjauWhatsAppViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~PratinjauWhatsAppUiState~
+        +catatDiingatkan()
+    }
+    BaseViewModel <|-- PratinjauWhatsAppViewModel
+    PratinjauWhatsAppViewModel --> SiapkanPengingatWhatsApp
+    PratinjauWhatsAppViewModel --> CatatWaktuDiingatkan
+    SiapkanPengingatWhatsApp ..> PratinjauWhatsApp
+    SiapkanPengingatWhatsApp --> TagihanRepository
+    SiapkanPengingatWhatsApp --> PembayaranRepository
+    SiapkanPengingatWhatsApp --> PenghuniRepository
+    SiapkanPengingatWhatsApp --> KamarRepository
+    SiapkanPengingatWhatsApp --> SettingsRepository
+    SiapkanPengingatWhatsApp --> HitungStatusTagihan
+    SiapkanPengingatWhatsApp --> SusunPesanWhatsApp
+    SiapkanPengingatWhatsApp --> PenyediaTanggal
+    SusunPesanWhatsApp ..> DataPesanWhatsApp
+    CatatWaktuDiingatkan --> TagihanRepository
+    CatatWaktuDiingatkan --> PenyediaTanggal
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

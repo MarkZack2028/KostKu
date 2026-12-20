@@ -210,4 +210,22 @@
     <string name="beranda_buka_pengingat">Buka pusat pengingat (%1$d notifikasi)</string>
     <string name="beranda_tanpa_notifikasi">Buka pusat pengingat</string>
     <string name="aksi_pilih_dari_galeri">Pilih dari Galeri</string>
+    <string name="judul_pratinjau_whatsapp">Pesan WhatsApp</string>
+    <string name="aksi_kirim_whatsapp">WhatsApp</string>
+    <string name="aksi_buka_whatsapp">Buka WhatsApp</string>
+    <string name="aksi_salin_pesan">Salin Pesan</string>
+    <string name="aksi_lengkapi_nomor">Lengkapi Nomor HP</string>
+    <string name="label_penerima">Penerima</string>
+    <string name="label_nomor_hp">Nomor HP</string>
+    <string name="label_isi_pesan">Isi pesan</string>
+    <string name="label_terakhir_diingatkan">Terakhir diingatkan</string>
+    <string name="belum_pernah_diingatkan">Belum pernah</string>
+    <string name="tagihan_terakhir_diingatkan">Terakhir diingatkan: %1$s</string>
+    <string name="whatsapp_nomor_belum_tersedia">Nomor belum tersedia</string>
+    <string name="whatsapp_nomor_tidak_valid">Nomor HP penghuni belum valid, jadi WhatsApp belum bisa dibuka. Lengkapi nomor lebih dulu, atau salin pesan dan kirim lewat cara lain.</string>
+    <string name="whatsapp_pesan_disalin">Pesan disalin.</string>
+    <string name="whatsapp_tidak_terpasang">WhatsApp tidak bisa dibuka. Pesan sudah disalin, tempel di aplikasi pesan pilihan Anda.</string>
+    <string name="whatsapp_sudah_lunas">Tagihan ini sudah lunas, jadi tidak ada yang perlu diingatkan.</string>
+    <string name="whatsapp_tagihan_tidak_ditemukan">Tagihan tidak ditemukan.</string>
+    <string name="whatsapp_petunjuk">Aplikasi hanya membuka WhatsApp dengan pesan terisi. Anda tetap menekan tombol kirim sendiri.</string>
 </resources>
