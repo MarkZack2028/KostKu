@@ -1,6 +1,17 @@
 
 package com.kostku.ui.rekap
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.kostku.R
+import com.kostku.ui.base.UiEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,11 +71,43 @@ fun RekapScreen(
     viewModel: RekapViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pendingCsv by remember { mutableStateOf<String?>(null) }
+
+    val launcherBuatCsv = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri: Uri? ->
+        val isi = pendingCsv
+        pendingCsv = null
+        if (uri != null && isi != null) {
+            val berhasil = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { output ->
+                    output.write(isi.toByteArray(Charsets.UTF_8))
+                } != null
+            }.getOrDefault(false)
+            viewModel.laporkanHasilEkspor(berhasil)
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            if (event is UiEvent.TampilkanPesan) {
+                snackbarHostState.showSnackbar(event.pesan)
+            }
+        }
+    }
 
     RekapContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onPilihBulan = viewModel::pilihBulan,
-        onUbahUrutan = viewModel::ubahUrutan
+        onUbahUrutan = viewModel::ubahUrutan,
+        onEksporCsv = {
+            val (namaBerkas, isiCsv) = viewModel.siapkanCsv()
+            pendingCsv = isiCsv
+            launcherBuatCsv.launch(namaBerkas)
+        },
     )
 }
 
@@ -73,9 +116,12 @@ fun RekapScreen(
 fun RekapContent(
     uiState: RekapUiState,
     onPilihBulan: (YearMonth) -> Unit,
-    onUbahUrutan: () -> Unit
+    onUbahUrutan: () -> Unit,
+    onEksporCsv: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -117,6 +163,17 @@ fun RekapContent(
 
             item {
                 GrafikPemasukan(uiState.grafikPemasukan)
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = onEksporCsv,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.UkuranSentuhMinimum),
+                ) {
+                    Text(stringResource(R.string.aksi_ekspor_csv))
+                }
             }
 
             item {
