@@ -9,6 +9,9 @@ import com.kostku.domain.repository.PenghuniRepository
 import com.kostku.domain.repository.TagihanRepository
 import com.kostku.ui.base.BaseViewModel
 import com.kostku.util.PenyediaTanggal
+import com.kostku.domain.usecase.BarisRekapCsv
+import com.kostku.domain.usecase.EksporRekapCsv
+import com.kostku.ui.base.UiEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,7 +62,8 @@ class RekapViewModel @Inject constructor(
     tagihanRepository: TagihanRepository,
     penghuniRepository: PenghuniRepository,
     kamarRepository: KamarRepository,
-    penyediaTanggal: PenyediaTanggal
+    penyediaTanggal: PenyediaTanggal,
+    private val eksporRekapCsv: EksporRekapCsv
 ) : BaseViewModel() {
 
     private val _bulan = MutableStateFlow(
@@ -197,5 +201,34 @@ class RekapViewModel @Inject constructor(
 
     fun ubahUrutan() {
         _urutTerbesar.update { !it }
+    }
+
+    /** menyusun isi CSV dan nama berkas dari bulan yang sedang tampil. */
+    fun siapkanCsv(): Pair<String, String> {
+        val state = _uiState.value
+        val baris = state.daftarPembayaran.map { pembayaran ->
+            val ringkasanPenghuni = pembayaran.rincian.joinToString("; ") {
+                "${it.namaPenghuni} (Kamar ${it.nomorKamar})"
+            }
+            BarisRekapCsv(
+                tanggalBayar = pembayaran.tanggalBayar,
+                penghuniDanKamar = ringkasanPenghuni,
+                metode = pembayaran.metode.name,
+                nominal = pembayaran.nominal,
+                catatan = pembayaran.catatan,
+            )
+        }
+        val isiCsv = eksporRekapCsv(
+            bulan = state.bulan,
+            totalPemasukan = state.totalPemasukan,
+            totalSisaTagihan = state.totalSisaTagihan,
+            baris = baris,
+        )
+        return EksporRekapCsv.namaBerkas(state.bulan) to isiCsv
+    }
+
+    fun laporkanHasilEkspor(berhasil: Boolean) {
+        val pesan = if (berhasil) "Rekap CSV berhasil disimpan." else "Gagal menyimpan berkas CSV. Coba lagi."
+        kirimEvent(UiEvent.TampilkanPesan(pesan))
     }
 }

@@ -171,6 +171,11 @@
     <string name="berkas_foto_hilang">Berkas foto bukti tidak ditemukan di perangkat.</string>
     <string name="petunjuk_ketuk_perbesar">Ketuk foto untuk memperbesar</string>
 
+    <!-- F-09 Ekspor rekap CSV -->
+    <string name="aksi_ekspor_csv">Ekspor CSV</string>
+    <string name="ekspor_csv_berhasil">Rekap CSV berhasil disimpan.</string>
+    <string name="ekspor_csv_gagal">Gagal menyimpan berkas CSV. Coba lagi.</string>
+
     <!-- F-10 Backup dan Restore -->
     <string name="cadangkan_data_judul">Cadangkan Data (JSON)</string>
     <string name="cadangkan_data_deskripsi">Ekspor seluruh data kamar, penghuni, tagihan, pembayaran, dan pengaturan ke berkas JSON untuk disimpan atau dipindahkan ke perangkat lain.</string>
