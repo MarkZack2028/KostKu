@@ -33,6 +33,7 @@ import com.kostku.ui.kamar.FormKamarScreen
 import com.kostku.ui.kamar.KamarListScreen
 import com.kostku.ui.pembayaran.CatatPembayaranScreen
 import com.kostku.ui.pengaturan.PengaturanScreen
+import com.kostku.ui.rekap.RekapScreen
 import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
@@ -89,7 +90,7 @@ fun KostKuNavHost(
             )
         }
         composable(Screen.Rekap.route) {
-            PlaceholderScreen(stringResource(R.string.judul_laporan), "F-07")
+            RekapScreen()
         }
         composable(Screen.Pengaturan.route) {
             PengaturanScreen(
