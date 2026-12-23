@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,8 +39,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kostku.BuildConfig
 import com.kostku.R
 import com.kostku.domain.model.TemaAplikasi
+import com.kostku.ui.backup.BackupCard
 import com.kostku.ui.base.UiEvent
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,12 +51,12 @@ fun PengaturanScreen(
     viewModel: PengaturanViewModel = hiltViewModel(),
     pesanMasuk: String? = null,
     onPesanDitampilkan: () -> Unit = {},
-    onBukaBackup: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val pengaturan = uiState.pengaturan
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.events.collectLatest { event ->
@@ -325,13 +328,11 @@ fun PengaturanScreen(
                 }
             }
 
-            // BACKUP
-            Button(
-                onClick = onBukaBackup,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.judul_backup))
-            }
+            // MANAJEMEN DATA LOKAL (BACKUP & RESTORE)
+            BackupCard(
+                onPesanSukses = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
+                onPesanError = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
+            )
 
             // UJI PENGINGAT
             if (BuildConfig.DEBUG) {

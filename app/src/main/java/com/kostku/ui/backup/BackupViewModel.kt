@@ -3,7 +3,9 @@ package com.kostku.ui.backup
 import com.kostku.domain.usecase.EksporBackupJson
 import com.kostku.domain.usecase.HasilBackup
 import com.kostku.domain.usecase.HasilRestore
+import com.kostku.domain.usecase.HasilValidasiBackup
 import com.kostku.domain.usecase.ImporBackupJson
+import com.kostku.domain.usecase.ValidasiBackupJson
 import com.kostku.ui.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +18,7 @@ import javax.inject.Inject
 class BackupViewModel @Inject constructor(
     private val eksporBackupJson: EksporBackupJson,
     private val imporBackupJson: ImporBackupJson,
+    private val validasiBackupJson: ValidasiBackupJson,
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState())
@@ -37,14 +40,29 @@ class BackupViewModel @Inject constructor(
     }
 
     fun pilihBerkasRestore(kontenJson: String, namaBerkas: String) {
-        _uiState.update {
-            it.copy(
-                tampilkanDialogKonfirmasi = true,
-                kontenJsonDipilih = kontenJson,
-                namaBerkasDipilih = namaBerkas,
-                pesanError = null,
-                pesanSukses = null,
-            )
+        when (val validasi = validasiBackupJson(kontenJson)) {
+            is HasilValidasiBackup.Valid -> {
+                _uiState.update {
+                    it.copy(
+                        tampilkanDialogKonfirmasi = true,
+                        kontenJsonDipilih = kontenJson,
+                        namaBerkasDipilih = namaBerkas,
+                        pesanError = null,
+                        pesanSukses = null,
+                    )
+                }
+            }
+            is HasilValidasiBackup.Gagal -> {
+                _uiState.update {
+                    it.copy(
+                        tampilkanDialogKonfirmasi = false,
+                        kontenJsonDipilih = null,
+                        namaBerkasDipilih = null,
+                        pesanError = validasi.pesan,
+                        pesanSukses = null,
+                    )
+                }
+            }
         }
     }
 
@@ -69,7 +87,7 @@ class BackupViewModel @Inject constructor(
                             sedangProses = false,
                             kontenJsonDipilih = null,
                             namaBerkasDipilih = null,
-                            pesanSukses = "Seluruh data berhasil dipulihkan",
+                            pesanSukses = "backup_berhasil_pulih",
                         )
                     }
                 }

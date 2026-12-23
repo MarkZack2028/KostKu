@@ -58,6 +58,4 @@ sealed class Screen(val route: String) {
         const val ARG_TAGIHAN_ID = "tagihanId"
         fun buatRute(tagihanId: Long) = "tagihan/whatsapp/$tagihanId"
     }
-
-    data object Backup : Screen("pengaturan/backup")
 }

@@ -25,7 +25,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kostku.R
-import com.kostku.ui.backup.BackupScreen
 import com.kostku.ui.beranda.BerandaScreen
 import com.kostku.ui.components.PlaceholderScreen
 import com.kostku.ui.kamar.DetailKamarScreen
@@ -92,9 +91,7 @@ fun KostKuNavHost(
             PlaceholderScreen(stringResource(R.string.judul_laporan), "F-07")
         }
         composable(Screen.Pengaturan.route) {
-            PengaturanScreen(
-                onBukaBackup = { navController.navigate(Screen.Backup.route) },
-            )
+            PengaturanScreen()
         }
         composable(
             route = Screen.DetailKamar.route,
@@ -167,16 +164,12 @@ fun KostKuNavHost(
                 onSelesai = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
             )
         }
-        composable(
-            route = Screen.DetailPembayaran.route,
+        composable(Screen.DetailPembayaran.route,
             arguments = listOf(navArgument(Screen.DetailPembayaran.ARG_PEMBAYARAN_ID) { type = NavType.LongType }),
         ) {
             DetailPembayaranScreen(
                 onKembali = { navController.popBackStack() },
             )
-        }
-        composable(Screen.Backup.route) {
-            BackupScreen()
         }
     }
 }
