@@ -443,6 +443,9 @@ classDiagram
     class ImporBackupJson {
         +invoke(jsonContent) HasilRestore
     }
+    class ValidasiBackupJson {
+        +invoke(jsonContent) HasilValidasiBackup
+    }
     class BackupJsonSerializer {
         <<object>>
         +serialize(backupData)$ String
@@ -450,6 +453,11 @@ classDiagram
     }
     class HasilBackup { <<sealed>> }
     class HasilRestore { <<sealed>> }
+    class HasilValidasiBackup { <<sealed>> }
+    class BackupCard {
+        +BackupCard()
+        +BackupCardContent()
+    }
 
     EksporBackupJson --> BackupRepository
     EksporBackupJson ..> BackupJsonSerializer
@@ -457,6 +465,8 @@ classDiagram
     ImporBackupJson --> BackupRepository
     ImporBackupJson ..> BackupJsonSerializer
     ImporBackupJson ..> HasilRestore
+    ValidasiBackupJson ..> BackupJsonSerializer
+    ValidasiBackupJson ..> HasilValidasiBackup
     BackupRepositoryImpl --> KostDatabase
     BackupRepositoryImpl --> SettingsRepository
     BackupRepositoryImpl --> TransactionRunner
@@ -472,6 +482,8 @@ classDiagram
     BaseViewModel <|-- BackupViewModel
     BackupViewModel --> EksporBackupJson
     BackupViewModel --> ImporBackupJson
+    BackupViewModel --> ValidasiBackupJson
+    BackupCard --> BackupViewModel
 
     %% F-06 Foto bukti pembayaran
     class PenyimpananFotoBukti {
