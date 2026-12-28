@@ -96,7 +96,7 @@ F-07 menampilkan laporan pemasukan kos per bulan di tab **Laporan** (`Screen.Rek
 | Perintah | Hasil |
 |---|---|
 | ./gradlew assembleDebug | Sukses; BUILD SUCCESSFUL in 1m 40s (2026-12-28) |
-| ./gradlew testDebugUnitTest | Sukses; 159 tes lulus, 0 gagal, 0 error (32 test suite, 2026-12-28) |
+| ./gradlew testDebugUnitTest | Sukses; 168 tes lulus, 0 gagal, 0 error (34 test suite, 2026-12-28) |
 
 ## Temuan
 - `!!` di kode: tidak ada (0 temuan di `app/src/main/java`).

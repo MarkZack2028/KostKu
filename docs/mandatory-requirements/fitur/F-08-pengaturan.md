@@ -92,7 +92,7 @@ F-08 menyediakan halaman Pengaturan (`Screen.Pengaturan`) untuk mengatur jatuh t
 | Perintah | Hasil |
 |---|---|
 | ./gradlew assembleDebug | Sukses sebelum pull `6e20994` (`BUILD SUCCESSFUL in 1m 40s`, 2026-12-28) |
-| ./gradlew testDebugUnitTest | 159 tes lulus sebelum pull `6e20994`; setelah pull `main` (`165056c`) ada 9 tes baru (`PengaturanViewModelTest` 5, `NotifikasiViewModelTest` 3, `PeriksaDanKirimPengingatTest` +1) — jalankan ulang di Android Studio untuk memastikan seluruh 168 tes lulus |
+| ./gradlew testDebugUnitTest | Sukses; 168 tes lulus, 0 gagal, 0 error (34 test suite, 2026-12-28) |
 
 ## Temuan
 - `!!` di kode: tidak ada (0 temuan di `app/src/main/java`).
