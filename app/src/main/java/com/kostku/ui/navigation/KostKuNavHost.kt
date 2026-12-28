@@ -37,6 +37,7 @@ import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
 import com.kostku.ui.tagihan.TagihanScreen
+import com.kostku.ui.notifikasi.NotifikasiScreen
 import com.kostku.ui.theme.Dimens
 
 /**
@@ -55,12 +56,17 @@ fun KostKuNavHost(
     ) {
         composable(Screen.Beranda.route) {
             BerandaScreen(
-                onBukaPengingat = { navController.keTab(Screen.Tagihan) },
+                onBukaPengingat = { navController.navigate(Screen.Notifikasi.route) },
                 onTambahKamar = { navController.navigate(Screen.FormKamar.buatRute()) },
                 onKeDaftarKamar = { navController.keTab(Screen.Kamar) },
                 onKeTagihan = { navController.keTab(Screen.Tagihan) },
                 onKeLaporan = { navController.keTab(Screen.Rekap) },
                 onPilihPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+            )
+        }
+        composable(Screen.Notifikasi.route) {
+            NotifikasiScreen(
+                onKembali = { navController.popBackStack() },
             )
         }
         composable(Screen.Kamar.route) { entry ->
