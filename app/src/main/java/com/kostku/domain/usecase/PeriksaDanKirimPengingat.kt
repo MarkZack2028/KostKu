@@ -26,9 +26,26 @@ class PeriksaDanKirimPengingat @Inject constructor(
     private val penyediaTanggal: PenyediaTanggal,
 ) {
     suspend operator fun invoke(): HasilPengingat {
-        val pengaturan = settingsRepository.pengaturan.first()
-        if (!pengaturan.pengingatAktif) return HasilPengingat.TidakAda
+        if (!settingsRepository.pengaturan.first().pengingatAktif) return HasilPengingat.TidakAda
 
+        val items = daftarPengingat()
+        return if (items.isEmpty()) {
+            HasilPengingat.TidakAda
+        } else {
+            HasilPengingat.Ada(
+                jumlahTagihan = items.size,
+                ringkasanItem = items,
+            )
+        }
+    }
+
+    /**
+     * Tagihan yang menunggak atau akan jatuh tempo, tanpa melihat `pengingatAktif`. Saklar itu hanya
+     * mengatur notifikasi harian; layar Notifikasi tetap menampilkan daftar yang sama dengan badge
+     * lonceng di Beranda (D-12).
+     */
+    suspend fun daftarPengingat(): List<ItemPengingat> {
+        val hariSebelum = settingsRepository.pengaturan.first().hariSebelum
         val tagihanList = tagihanRepository.observeSemuaTagihan().first()
         val totalDibayarList = pembayaranRepository.observeTotalDibayarPerTagihan().first()
         val penghuniList = penghuniRepository.observeSemuaPenghuni().first()
@@ -38,11 +55,11 @@ class PeriksaDanKirimPengingat @Inject constructor(
         val penghuniPerId = penghuniList.associateBy { it.id }
         val nomorKamarPerId = kamarList.associate { it.id to it.nomorKamar }
 
-        val items = tagihanList.denganSisa(totalDibayarList).mapNotNull { item ->
+        return tagihanList.denganSisa(totalDibayarList).mapNotNull { item ->
             if (!item.belumLunas) return@mapNotNull null
             val pemilik = penghuniPerId[item.tagihan.penghuniId] ?: return@mapNotNull null
             val status = hitungStatusTagihan(item, hariIni)
-            val akanJatuhTempo = hitungStatusTagihan.akanJatuhTempo(item, hariIni, pengaturan.hariSebelum)
+            val akanJatuhTempo = hitungStatusTagihan.akanJatuhTempo(item, hariIni, hariSebelum)
 
             if (status == StatusTagihan.MENUNGGAK || akanJatuhTempo) {
                 ItemPengingat(
@@ -55,15 +72,6 @@ class PeriksaDanKirimPengingat @Inject constructor(
             } else {
                 null
             }
-        }
-
-        return if (items.isEmpty()) {
-            HasilPengingat.TidakAda
-        } else {
-            HasilPengingat.Ada(
-                jumlahTagihan = items.size,
-                ringkasanItem = items,
-            )
         }
     }
 }

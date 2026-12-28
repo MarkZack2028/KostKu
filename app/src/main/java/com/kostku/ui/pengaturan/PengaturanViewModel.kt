@@ -6,7 +6,7 @@ import com.kostku.domain.model.TemaAplikasi
 import com.kostku.domain.repository.SettingsRepository
 import com.kostku.ui.base.BaseViewModel
 import com.kostku.ui.base.UiEvent
-import com.kostku.worker.PenjadwalPengingat
+import com.kostku.worker.JadwalPengingat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalTime
 import javax.inject.Inject
@@ -24,7 +24,7 @@ data class PengaturanUiState(
 @HiltViewModel
 class PengaturanViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    private val penjadwalPengingat: PenjadwalPengingat,
+    private val jadwalPengingat: JadwalPengingat,
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow(PengaturanUiState())
@@ -45,11 +45,11 @@ class PengaturanViewModel @Inject constructor(
                     sebelumnya.jamNotifikasi != pengaturan.jamNotifikasi
                 ) {
                     if (pengaturan.pengingatAktif) {
-                        penjadwalPengingat.jadwalkanPengingatHarian(
+                        jadwalPengingat.jadwalkanPengingatHarian(
                             pengaturan.jamNotifikasi
                         )
                     } else {
-                        penjadwalPengingat.batalkanPengingatHarian()
+                        jadwalPengingat.batalkanPengingatHarian()
                     }
                 }
 
@@ -127,7 +127,7 @@ class PengaturanViewModel @Inject constructor(
     }
 
     fun ujiPengingatSekarang() {
-        penjadwalPengingat.jalankanSekarang()
+        jadwalPengingat.jalankanSekarang()
         kirimEvent(UiEvent.TampilkanPesan("Worker pengingat dijalankan."))
     }
 }
