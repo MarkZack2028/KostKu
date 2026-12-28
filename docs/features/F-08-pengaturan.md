@@ -69,7 +69,6 @@ Ketiga pilihan sesuai dengan nilai enum `TemaAplikasi`: `TERANG`, `GELAP`, dan `
 2. Jika pengingat aktif atau jam notifikasi berubah, ViewModel memperbarui penjadwalan melalui interface `JadwalPengingat` (implementasi aplikasi: `PenjadwalPengingat`).
 3. Jika pengingat aktif, sistem menjadwalkan pengingat harian.
 4. Jika pengingat dinonaktifkan, jadwal pengingat harian dibatalkan.
-5. Pada build debug, tombol uji menjalankan pengingat sekali melalui `ujiPengingatSekarang()`.
 
 ### 3.5 Manajemen Data dan Informasi Aplikasi
 

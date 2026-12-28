@@ -5,7 +5,6 @@ import com.kostku.domain.model.Pengaturan
 import com.kostku.domain.model.TemaAplikasi
 import com.kostku.domain.repository.SettingsRepository
 import com.kostku.ui.base.BaseViewModel
-import com.kostku.ui.base.UiEvent
 import com.kostku.worker.JadwalPengingat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalTime
@@ -124,10 +123,5 @@ class PengaturanViewModel @Inject constructor(
         simpanPengaturan {
             it.copy(templatePesanMenunggak = template)
         }
-    }
-
-    fun ujiPengingatSekarang() {
-        jadwalPengingat.jalankanSekarang()
-        kirimEvent(UiEvent.TampilkanPesan("Worker pengingat dijalankan."))
     }
 }

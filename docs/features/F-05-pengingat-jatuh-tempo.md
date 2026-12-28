@@ -65,4 +65,4 @@ Fitur F-05 Pengingat Jatuh Tempo memberikan pengingat harian kepada pemilik kos 
 - `PenjadwalPengingatTest`: Menguji perhitungan *initial delay* untuk `jamNotifikasi`.
 
 **Manual**
-- Skenario SC-08: Uji manual di emulator Medium Phone (17 Des 2026) lewat tombol uji debug. Hasil: Lulus (satu notifikasi berisi tagihan menunggak dan akan jatuh tempo, ketuk notifikasi membuka Tagihan, izin ditolak tidak *crash*, dan tanpa tagihan tidak ada notifikasi).
+- Skenario SC-08: Uji manual di emulator Medium Phone (17 Des 2026) memakai tombol uji khusus debug, yang kemudian dihapus (28 Des 2026). Hasil: Lulus (satu notifikasi berisi tagihan menunggak dan akan jatuh tempo, ketuk notifikasi membuka Tagihan, izin ditolak tidak *crash*, dan tanpa tagihan tidak ada notifikasi). Pemicuan otomatis pada jam terjadwal belum diuji.

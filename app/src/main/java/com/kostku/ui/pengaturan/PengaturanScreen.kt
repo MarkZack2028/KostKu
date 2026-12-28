@@ -312,16 +312,6 @@ fun PengaturanScreen(
                 onPesanError = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
             )
 
-            // UJI PENGINGAT (hanya versi debug)
-            if (BuildConfig.DEBUG) {
-                Button(
-                    onClick = { viewModel.ujiPengingatSekarang() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.aksi_uji_pengingat_debug))
-                }
-            }
-
             // D. INFORMASI APLIKASI
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(

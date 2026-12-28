@@ -565,7 +565,6 @@ classDiagram
         +uiState StateFlow~PengaturanUiState~
         +ubahTema(tema)
         +ubahPengingatAktif(aktif)
-        +ujiPengingatSekarang()
     }
     class NotifikasiViewModel {
         -_uiState MutableStateFlow
