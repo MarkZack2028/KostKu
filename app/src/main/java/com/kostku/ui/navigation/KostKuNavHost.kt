@@ -25,7 +25,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.kostku.R
-import com.kostku.ui.backup.BackupScreen
 import com.kostku.ui.beranda.BerandaScreen
 import com.kostku.ui.components.PlaceholderScreen
 import com.kostku.ui.kamar.DetailKamarScreen
@@ -33,11 +32,13 @@ import com.kostku.ui.kamar.FormKamarScreen
 import com.kostku.ui.kamar.KamarListScreen
 import com.kostku.ui.pembayaran.CatatPembayaranScreen
 import com.kostku.ui.pengaturan.PengaturanScreen
+import com.kostku.ui.rekap.RekapScreen
 import com.kostku.ui.penghuni.CheckInScreen
 import com.kostku.ui.penghuni.CheckOutScreen
 import com.kostku.ui.penghuni.DetailPenghuniScreen
 import com.kostku.ui.tagihan.TagihanScreen
 import com.kostku.ui.notifikasi.NotifikasiScreen
+import com.kostku.ui.whatsapp.PratinjauWhatsAppScreen
 import com.kostku.ui.theme.Dimens
 
 /**
@@ -81,15 +82,23 @@ fun KostKuNavHost(
         composable(Screen.Tagihan.route) {
             TagihanScreen(
                 onPilihPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+                onKirimWhatsApp = { tagihanId -> navController.navigate(Screen.PratinjauWhatsApp.buatRute(tagihanId)) },
+            )
+        }
+        composable(
+            route = Screen.PratinjauWhatsApp.route,
+            arguments = listOf(navArgument(Screen.PratinjauWhatsApp.ARG_TAGIHAN_ID) { type = NavType.LongType }),
+        ) {
+            PratinjauWhatsAppScreen(
+                onKembali = { navController.popBackStack() },
+                onLengkapiNomor = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
             )
         }
         composable(Screen.Rekap.route) {
-            PlaceholderScreen(stringResource(R.string.judul_laporan), "F-07")
+            RekapScreen()
         }
         composable(Screen.Pengaturan.route) {
-            PengaturanScreen(
-                onBukaBackup = { navController.navigate(Screen.Backup.route) },
-            )
+            PengaturanScreen()
         }
         composable(
             route = Screen.DetailKamar.route,
@@ -162,16 +171,12 @@ fun KostKuNavHost(
                 onSelesai = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
             )
         }
-        composable(
-            route = Screen.DetailPembayaran.route,
+        composable(Screen.DetailPembayaran.route,
             arguments = listOf(navArgument(Screen.DetailPembayaran.ARG_PEMBAYARAN_ID) { type = NavType.LongType }),
         ) {
             DetailPembayaranScreen(
                 onKembali = { navController.popBackStack() },
             )
-        }
-        composable(Screen.Backup.route) {
-            BackupScreen()
         }
     }
 }

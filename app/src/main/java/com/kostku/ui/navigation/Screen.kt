@@ -55,5 +55,9 @@ sealed class Screen(val route: String) {
         fun buatRute(pembayaranId: Long) = "pembayaran/detail/$pembayaranId"
     }
 
-    data object Backup : Screen("pengaturan/backup")
+    /** Pratinjau pesan WhatsApp untuk satu tagihan (F-12, layar 14). */
+    data object PratinjauWhatsApp : Screen("tagihan/whatsapp/{tagihanId}") {
+        const val ARG_TAGIHAN_ID = "tagihanId"
+        fun buatRute(tagihanId: Long) = "tagihan/whatsapp/$tagihanId"
+    }
 }

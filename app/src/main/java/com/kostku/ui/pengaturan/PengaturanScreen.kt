@@ -1,4 +1,3 @@
-
 package com.kostku.ui.pengaturan
 
 import androidx.compose.foundation.layout.Arrangement
@@ -28,15 +27,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kostku.BuildConfig
+import com.kostku.R
 import com.kostku.domain.model.TemaAplikasi
+import com.kostku.ui.backup.BackupCard
 import com.kostku.ui.base.UiEvent
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -45,11 +49,11 @@ fun PengaturanScreen(
     viewModel: PengaturanViewModel = hiltViewModel(),
     pesanMasuk: String? = null,
     onPesanDitampilkan: () -> Unit = {},
-    onBukaBackup: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val pengaturan = uiState.pengaturan
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.events.collectLatest { event ->
@@ -205,70 +209,116 @@ fun PengaturanScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
-                            onClick = {
-                                viewModel.ubahTema(TemaAplikasi.TERANG)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor =
-                                    if (pengaturan.tema == TemaAplikasi.TERANG)
-                                        MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor =
-                                    if (pengaturan.tema == TemaAplikasi.TERANG)
-                                        MaterialTheme.colorScheme.onPrimary
-                                    else MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        ) {
-                            Text("☀ Mode Terang")
-                        }
+                        TombolTema(
+                            label = "☀ Mode Terang",
+                            terpilih = pengaturan.tema == TemaAplikasi.TERANG,
+                            onClick = { viewModel.ubahTema(TemaAplikasi.TERANG) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        TombolTema(
+                            label = "☾ Mode Gelap",
+                            terpilih = pengaturan.tema == TemaAplikasi.GELAP,
+                            onClick = { viewModel.ubahTema(TemaAplikasi.GELAP) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
 
-                        Button(
-                            onClick = {
-                                viewModel.ubahTema(TemaAplikasi.GELAP)
-                            },
-                            modifier = Modifier.weight(1f),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor =
-                                    if (pengaturan.tema == TemaAplikasi.GELAP)
-                                        MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor =
-                                    if (pengaturan.tema == TemaAplikasi.GELAP)
-                                        MaterialTheme.colorScheme.onPrimary
-                                    else MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        ) {
-                            Text("☾ Mode Gelap")
-                        }
+                    TombolTema(
+                        label = "Ikuti Sistem",
+                        terpilih = pengaturan.tema == TemaAplikasi.SISTEM,
+                        onClick = { viewModel.ubahTema(TemaAplikasi.SISTEM) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // PESAN WHATSAPP (D-04, FR-37)
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "Pesan WhatsApp",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    var namaKos by remember(pengaturan.namaKos) {
+                        mutableStateOf(pengaturan.namaKos)
+                    }
+
+                    OutlinedTextField(
+                        value = namaKos,
+                        onValueChange = { namaKos = it },
+                        label = { Text("Nama Kos") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    Button(
+                        onClick = {
+                            if (namaKos.isNotBlank()) {
+                                viewModel.ubahNamaKos(namaKos)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Simpan Nama Kos")
+                    }
+
+                    var templateSebelum by remember(pengaturan.templatePesanSebelumJatuhTempo) {
+                        mutableStateOf(pengaturan.templatePesanSebelumJatuhTempo)
+                    }
+
+                    OutlinedTextField(
+                        value = templateSebelum,
+                        onValueChange = { templateSebelum = it },
+                        label = { Text("Pesan Sebelum Jatuh Tempo") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4
+                    )
+
+                    Button(
+                        onClick = { viewModel.ubahTemplateSebelumJatuhTempo(templateSebelum) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Simpan Pesan Sebelum Jatuh Tempo")
+                    }
+
+                    var templateMenunggak by remember(pengaturan.templatePesanMenunggak) {
+                        mutableStateOf(pengaturan.templatePesanMenunggak)
+                    }
+
+                    OutlinedTextField(
+                        value = templateMenunggak,
+                        onValueChange = { templateMenunggak = it },
+                        label = { Text("Pesan Tagihan Menunggak") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 4
+                    )
+
+                    Button(
+                        onClick = { viewModel.ubahTemplateMenunggak(templateMenunggak) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Simpan Pesan Menunggak")
                     }
                 }
             }
 
-            // C. MANAJEMEN DATA LOKAL
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            // C. MANAJEMEN DATA LOKAL (BACKUP & RESTORE)
+            BackupCard(
+                onPesanSukses = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
+                onPesanError = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
+            )
+
+            // UJI PENGINGAT (hanya versi debug)
+            if (BuildConfig.DEBUG) {
+                Button(
+                    onClick = { viewModel.ujiPengingatSekarang() },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        "C. Manajemen Data Lokal",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    Button(
-                        onClick = onBukaBackup,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Cadangkan / Pulihkan Data (JSON)")
-                    }
-
-                    Text(
-                        "Ekspor Laporan (CSV) tersedia melalui menu Laporan.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(stringResource(R.string.aksi_uji_pengingat_debug))
                 }
             }
 
@@ -309,5 +359,25 @@ fun PengaturanScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+@Composable
+private fun TombolTema(
+    label: String,
+    terpilih: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val warna = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (terpilih) warna.primary else warna.secondaryContainer,
+            contentColor = if (terpilih) warna.onPrimary else warna.onSecondaryContainer
+        )
+    ) {
+        Text(label)
     }
 }

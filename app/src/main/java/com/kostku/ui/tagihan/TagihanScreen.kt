@@ -47,6 +47,7 @@ import com.kostku.ui.theme.KostKuTheme
 import com.kostku.util.formatPeriode
 import com.kostku.util.formatRupiah
 import com.kostku.util.formatTanggal
+import com.kostku.util.formatWaktu
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -54,6 +55,7 @@ import java.time.YearMonth
 @Composable
 fun TagihanScreen(
     onPilihPenghuni: (Long) -> Unit,
+    onKirimWhatsApp: (Long) -> Unit,
     viewModel: TagihanViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -73,6 +75,7 @@ fun TagihanScreen(
         snackbarHostState = snackbarHostState,
         onFilterDipilih = viewModel::pilihFilter,
         onPilihPenghuni = onPilihPenghuni,
+        onKirimWhatsApp = onKirimWhatsApp,
         onBuatTagihan = viewModel::buatTagihanSekarang,
     )
 }
@@ -83,6 +86,7 @@ fun TagihanContent(
     uiState: TagihanUiState,
     onFilterDipilih: (FilterTagihan) -> Unit,
     onPilihPenghuni: (Long) -> Unit,
+    onKirimWhatsApp: (Long) -> Unit,
     onBuatTagihan: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
@@ -125,7 +129,11 @@ fun TagihanContent(
                         }
                     } else {
                         items(uiState.daftar, key = { it.tagihanId }) { item ->
-                            KartuTagihan(item = item, onClick = { onPilihPenghuni(item.penghuniId) })
+                            KartuTagihan(
+                                item = item,
+                                onClick = { onPilihPenghuni(item.penghuniId) },
+                                onKirimWhatsApp = { onKirimWhatsApp(item.tagihanId) },
+                            )
                         }
                     }
                 }
@@ -171,7 +179,7 @@ private fun TombolBuatTagihan(onBuatTagihan: () -> Unit) {
 }
 
 @Composable
-private fun KartuTagihan(item: TagihanItemUi, onClick: () -> Unit) {
+private fun KartuTagihan(item: TagihanItemUi, onClick: () -> Unit, onKirimWhatsApp: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -204,8 +212,23 @@ private fun KartuTagihan(item: TagihanItemUi, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                item.terakhirDiingatkan?.let { waktu ->
+                    Text(
+                        text = stringResource(R.string.tagihan_terakhir_diingatkan, waktu.formatWaktu()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            StatusTagihanBadge(status = item.status, akanJatuhTempo = item.akanJatuhTempo)
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil)) {
+                StatusTagihanBadge(status = item.status, akanJatuhTempo = item.akanJatuhTempo)
+                if (item.bisaDiingatkan) {
+                    OutlinedButton(
+                        onClick = onKirimWhatsApp,
+                        modifier = Modifier.heightIn(min = Dimens.UkuranSentuhMinimum),
+                    ) { Text(stringResource(R.string.aksi_kirim_whatsapp)) }
+                }
+            }
         }
     }
 }
@@ -255,6 +278,7 @@ private fun TagihanPreview() {
             ),
             onFilterDipilih = {},
             onPilihPenghuni = {},
+            onKirimWhatsApp = {},
             onBuatTagihan = {},
             tampilkanTombolBuat = true,
         )
