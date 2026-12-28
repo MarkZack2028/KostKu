@@ -15,7 +15,9 @@ sealed class Screen(val route: String) {
     data object Pengaturan : Screen("pengaturan")
 
     // Layar turunan
+    data object Notifikasi : Screen("notifikasi")
     data object DetailKamar : Screen("kamar/detail/{kamarId}") {
+
         const val ARG_KAMAR_ID = "kamarId"
         fun buatRute(kamarId: Long) = "kamar/detail/$kamarId"
     }
@@ -58,6 +60,4 @@ sealed class Screen(val route: String) {
         const val ARG_TAGIHAN_ID = "tagihanId"
         fun buatRute(tagihanId: Long) = "tagihan/whatsapp/$tagihanId"
     }
-
-    data object Backup : Screen("pengaturan/backup")
 }

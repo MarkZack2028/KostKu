@@ -18,10 +18,10 @@ import javax.inject.Singleton
 @Singleton
 class PenjadwalPengingat @Inject constructor(
     @param:ApplicationContext private val context: Context,
-) {
+) : JadwalPengingat {
     private val workManager: WorkManager get() = WorkManager.getInstance(context)
 
-    fun jadwalkanPengingatHarian(jamNotifikasi: LocalTime) {
+    override fun jadwalkanPengingatHarian(jamNotifikasi: LocalTime) {
         val initialDelay = hitungInitialDelay(jamNotifikasi, LocalDateTime.now())
         val permintaan = PeriodicWorkRequestBuilder<PengingatWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(initialDelay.toMillis(), TimeUnit.MILLISECONDS)
@@ -34,12 +34,12 @@ class PenjadwalPengingat @Inject constructor(
         )
     }
 
-
-    fun jalankanSekarang() {
+    override fun jalankanSekarang() {
         val permintaan = OneTimeWorkRequestBuilder<PengingatWorker>().build()
         workManager.enqueueUniqueWork(NAMA_PEKERJAAN_SEGERA, ExistingWorkPolicy.REPLACE, permintaan)
     }
-    fun batalkanPengingatHarian() {
+
+    override fun batalkanPengingatHarian() {
         workManager.cancelUniqueWork(NAMA_PEKERJAAN_PENGINGAT)
     }
 

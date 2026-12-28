@@ -443,6 +443,9 @@ classDiagram
     class ImporBackupJson {
         +invoke(jsonContent) HasilRestore
     }
+    class ValidasiBackupJson {
+        +invoke(jsonContent) HasilValidasiBackup
+    }
     class BackupJsonSerializer {
         <<object>>
         +serialize(backupData)$ String
@@ -450,6 +453,11 @@ classDiagram
     }
     class HasilBackup { <<sealed>> }
     class HasilRestore { <<sealed>> }
+    class HasilValidasiBackup { <<sealed>> }
+    class BackupCard {
+        +BackupCard()
+        +BackupCardContent()
+    }
 
     EksporBackupJson --> BackupRepository
     EksporBackupJson ..> BackupJsonSerializer
@@ -457,6 +465,8 @@ classDiagram
     ImporBackupJson --> BackupRepository
     ImporBackupJson ..> BackupJsonSerializer
     ImporBackupJson ..> HasilRestore
+    ValidasiBackupJson ..> BackupJsonSerializer
+    ValidasiBackupJson ..> HasilValidasiBackup
     BackupRepositoryImpl --> KostDatabase
     BackupRepositoryImpl --> SettingsRepository
     BackupRepositoryImpl --> TransactionRunner
@@ -472,6 +482,8 @@ classDiagram
     BaseViewModel <|-- BackupViewModel
     BackupViewModel --> EksporBackupJson
     BackupViewModel --> ImporBackupJson
+    BackupViewModel --> ValidasiBackupJson
+    BackupCard --> BackupViewModel
 
     %% F-06 Foto bukti pembayaran
     class PenyimpananFotoBukti {
@@ -534,6 +546,38 @@ classDiagram
     SusunPesanWhatsApp ..> DataPesanWhatsApp
     CatatWaktuDiingatkan --> TagihanRepository
     CatatWaktuDiingatkan --> PenyediaTanggal
+
+    %% F-08 Pengaturan dan Notifikasi
+    class JadwalPengingat {
+        <<interface>>
+        +jadwalkanPengingatHarian(jamNotifikasi)
+        +batalkanPengingatHarian()
+        +jalankanSekarang()
+    }
+    JadwalPengingat <|.. PenjadwalPengingat
+    JadwalPengingat <|.. FakeJadwalPengingat
+    class PeriksaDanKirimPengingat {
+        +invoke() HasilPengingat
+        +daftarPengingat() List~ItemPengingat~
+    }
+    class PengaturanViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~PengaturanUiState~
+        +ubahTema(tema)
+        +ubahPengingatAktif(aktif)
+        +ujiPengingatSekarang()
+    }
+    class NotifikasiViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~NotifikasiUiState~
+        +muatNotifikasi()
+    }
+    BaseViewModel <|-- PengaturanViewModel
+    BaseViewModel <|-- NotifikasiViewModel
+    PengaturanViewModel --> SettingsRepository
+    PengaturanViewModel --> JadwalPengingat
+    NotifikasiViewModel --> PeriksaDanKirimPengingat
+    Screen <|-- Notifikasi
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

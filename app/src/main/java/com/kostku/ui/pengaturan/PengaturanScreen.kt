@@ -1,4 +1,3 @@
-
 package com.kostku.ui.pengaturan
 
 import androidx.compose.foundation.layout.Arrangement
@@ -12,11 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,31 +27,33 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kostku.BuildConfig
 import com.kostku.R
 import com.kostku.domain.model.TemaAplikasi
+import com.kostku.ui.backup.BackupCard
 import com.kostku.ui.base.UiEvent
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PengaturanScreen(
     viewModel: PengaturanViewModel = hiltViewModel(),
     pesanMasuk: String? = null,
     onPesanDitampilkan: () -> Unit = {},
-    onBukaBackup: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val pengaturan = uiState.pengaturan
-
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.events.collectLatest { event ->
@@ -75,14 +75,12 @@ fun PengaturanScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Text(stringResource(R.string.tab_pengaturan))
-                }
+                title = { Text("Pengaturan") }
             )
         },
         snackbarHost = {
             SnackbarHost(snackbarHostState)
-        },
+        }
     ) { innerPadding ->
 
         Column(
@@ -91,20 +89,25 @@ fun PengaturanScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
 
-            // PENGATURAN TAGIHAN
+            Text(
+                text = "Pengaturan contoh akan tersimpan.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            // A. PENGATURAN TAGIHAN
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
-                        text = "Pengaturan Tagihan",
-                        style = MaterialTheme.typography.titleMedium,
+                        "A. Pengaturan Tagihan",
+                        style = MaterialTheme.typography.titleMedium
                     )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text("Tanggal jatuh tempo default")
 
                     var jatuhTempo by remember(pengaturan.jatuhTempoDefault) {
                         mutableStateOf(pengaturan.jatuhTempoDefault.toString())
@@ -113,9 +116,9 @@ fun PengaturanScreen(
                     OutlinedTextField(
                         value = jatuhTempo,
                         onValueChange = { jatuhTempo = it },
-                        label = { Text("Tanggal (1–28)") },
+                        label = { Text("Jatuh Tempo Bawaan (1–28)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
+                        singleLine = true
                     )
 
                     Button(
@@ -123,27 +126,18 @@ fun PengaturanScreen(
                             jatuhTempo.toIntOrNull()?.let {
                                 viewModel.ubahJatuhTempoDefault(it)
                             }
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Simpan tanggal")
+                        Text("Simpan Tanggal")
                     }
-                }
-            }
-
-            // PENGATURAN PENGINGAT
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Pengingat Pembayaran",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Aktifkan pengingat")
+                        Text("Aktifkan Pengingat Tagihan")
                         Switch(
                             checked = pengaturan.pengingatAktif,
                             onCheckedChange = {
@@ -159,9 +153,9 @@ fun PengaturanScreen(
                     OutlinedTextField(
                         value = hariSebelum,
                         onValueChange = { hariSebelum = it },
-                        label = { Text("Hari sebelum jatuh tempo") },
+                        label = { Text("Hari Sebelum Jatuh Tempo") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
+                        singleLine = true
                     )
 
                     Button(
@@ -169,9 +163,10 @@ fun PengaturanScreen(
                             hariSebelum.toIntOrNull()?.let {
                                 viewModel.ubahHariSebelum(it)
                             }
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Simpan hari")
+                        Text("Simpan Hari")
                     }
 
                     var jam by remember(pengaturan.jamNotifikasi) {
@@ -181,9 +176,9 @@ fun PengaturanScreen(
                     OutlinedTextField(
                         value = jam,
                         onValueChange = { jam = it },
-                        label = { Text("Jam notifikasi (HH:mm)") },
+                        label = { Text("Jam Notifikasi (HH:mm)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
+                        singleLine = true
                     )
 
                     Button(
@@ -191,50 +186,61 @@ fun PengaturanScreen(
                             runCatching { LocalTime.parse(jam) }
                                 .getOrNull()
                                 ?.let { viewModel.ubahJamNotifikasi(it) }
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Simpan jam")
+                        Text("Simpan Jam")
                     }
                 }
             }
 
-            // TEMA APLIKASI
+            // B. TAMPILAN
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text(
-                        text = "Tema Aplikasi",
-                        style = MaterialTheme.typography.titleMedium,
+                        "B. Tampilan",
+                        style = MaterialTheme.typography.titleMedium
                     )
 
-                    TemaAplikasi.entries.forEach { tema ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(
-                                selected = pengaturan.tema == tema,
-                                onClick = {
-                                    viewModel.ubahTema(tema)
-                                }
-                            )
-
-                            Text(
-                                when (tema) {
-                                    TemaAplikasi.SISTEM -> "Ikuti sistem"
-                                    TemaAplikasi.TERANG -> "Terang"
-                                    TemaAplikasi.GELAP -> "Gelap"
-                                }
-                            )
-                        }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TombolTema(
+                            label = "☀ Mode Terang",
+                            terpilih = pengaturan.tema == TemaAplikasi.TERANG,
+                            onClick = { viewModel.ubahTema(TemaAplikasi.TERANG) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        TombolTema(
+                            label = "☾ Mode Gelap",
+                            terpilih = pengaturan.tema == TemaAplikasi.GELAP,
+                            onClick = { viewModel.ubahTema(TemaAplikasi.GELAP) },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
+
+                    TombolTema(
+                        label = "Ikuti Sistem",
+                        terpilih = pengaturan.tema == TemaAplikasi.SISTEM,
+                        onClick = { viewModel.ubahTema(TemaAplikasi.SISTEM) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
-// IDENTITAS KOS
+            // PESAN WHATSAPP (D-04, FR-37)
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Text(
-                        text = "Identitas Kos",
-                        style = MaterialTheme.typography.titleMedium,
+                        "Pesan WhatsApp",
+                        style = MaterialTheme.typography.titleMedium
                     )
 
                     var namaKos by remember(pengaturan.namaKos) {
@@ -244,9 +250,9 @@ fun PengaturanScreen(
                     OutlinedTextField(
                         value = namaKos,
                         onValueChange = { namaKos = it },
-                        label = { Text("Nama kos") },
+                        label = { Text("Nama Kos") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
+                        singleLine = true
                     )
 
                     Button(
@@ -254,96 +260,124 @@ fun PengaturanScreen(
                             if (namaKos.isNotBlank()) {
                                 viewModel.ubahNamaKos(namaKos)
                             }
-                        }
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Simpan nama kos")
+                        Text("Simpan Nama Kos")
                     }
-                }
-            }
 
-// TEMPLATE PESAN SEBELUM JATUH TEMPO
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Pesan Sebelum Jatuh Tempo",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-
-                    var templateSebelum by remember(
-                        pengaturan.templatePesanSebelumJatuhTempo
-                    ) {
+                    var templateSebelum by remember(pengaturan.templatePesanSebelumJatuhTempo) {
                         mutableStateOf(pengaturan.templatePesanSebelumJatuhTempo)
                     }
 
                     OutlinedTextField(
                         value = templateSebelum,
                         onValueChange = { templateSebelum = it },
-                        label = { Text("Template pesan") },
+                        label = { Text("Pesan Sebelum Jatuh Tempo") },
                         modifier = Modifier.fillMaxWidth(),
-                        minLines = 4,
+                        minLines = 4
                     )
 
                     Button(
-                        onClick = {
-                            viewModel.ubahTemplateSebelumJatuhTempo(templateSebelum)
-                        }
+                        onClick = { viewModel.ubahTemplateSebelumJatuhTempo(templateSebelum) },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Simpan template")
+                        Text("Simpan Pesan Sebelum Jatuh Tempo")
                     }
-                }
-            }
 
-// TEMPLATE PESAN MENUNGGAK
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Pesan Tagihan Menunggak",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-
-                    var templateMenunggak by remember(
-                        pengaturan.templatePesanMenunggak
-                    ) {
+                    var templateMenunggak by remember(pengaturan.templatePesanMenunggak) {
                         mutableStateOf(pengaturan.templatePesanMenunggak)
                     }
 
                     OutlinedTextField(
                         value = templateMenunggak,
                         onValueChange = { templateMenunggak = it },
-                        label = { Text("Template pesan") },
+                        label = { Text("Pesan Tagihan Menunggak") },
                         modifier = Modifier.fillMaxWidth(),
-                        minLines = 4,
+                        minLines = 4
                     )
 
                     Button(
-                        onClick = {
-                            viewModel.ubahTemplateMenunggak(templateMenunggak)
-                        }
+                        onClick = { viewModel.ubahTemplateMenunggak(templateMenunggak) },
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Simpan template")
+                        Text("Simpan Pesan Menunggak")
                     }
                 }
             }
 
-            // BACKUP
-            Button(
-                onClick = onBukaBackup,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.judul_backup))
-            }
+            // C. MANAJEMEN DATA LOKAL (BACKUP & RESTORE)
+            BackupCard(
+                onPesanSukses = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
+                onPesanError = { pesan -> scope.launch { snackbarHostState.showSnackbar(pesan) } },
+            )
 
-            // UJI PENGINGAT
+            // UJI PENGINGAT (hanya versi debug)
             if (BuildConfig.DEBUG) {
                 Button(
-                    onClick = {
-                        viewModel.ujiPengingatSekarang()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { viewModel.ujiPengingatSekarang() },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.aksi_uji_pengingat_debug))
                 }
             }
+
+            // D. INFORMASI APLIKASI
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "D. Informasi Aplikasi",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Nama Aplikasi")
+                        Text("KostKu")
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("Versi")
+                        Text(BuildConfig.VERSION_NAME)
+                    }
+
+                    Text(
+                        "Aplikasi pencatatan kamar, penghuni, dan tagihan kos agar lebih mudah dikelola.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+@Composable
+private fun TombolTema(
+    label: String,
+    terpilih: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val warna = MaterialTheme.colorScheme
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (terpilih) warna.primary else warna.secondaryContainer,
+            contentColor = if (terpilih) warna.onPrimary else warna.onSecondaryContainer
+        )
+    ) {
+        Text(label)
     }
 }
