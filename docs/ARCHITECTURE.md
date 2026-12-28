@@ -546,6 +546,38 @@ classDiagram
     SusunPesanWhatsApp ..> DataPesanWhatsApp
     CatatWaktuDiingatkan --> TagihanRepository
     CatatWaktuDiingatkan --> PenyediaTanggal
+
+    %% F-08 Pengaturan dan Notifikasi
+    class JadwalPengingat {
+        <<interface>>
+        +jadwalkanPengingatHarian(jamNotifikasi)
+        +batalkanPengingatHarian()
+        +jalankanSekarang()
+    }
+    JadwalPengingat <|.. PenjadwalPengingat
+    JadwalPengingat <|.. FakeJadwalPengingat
+    class PeriksaDanKirimPengingat {
+        +invoke() HasilPengingat
+        +daftarPengingat() List~ItemPengingat~
+    }
+    class PengaturanViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~PengaturanUiState~
+        +ubahTema(tema)
+        +ubahPengingatAktif(aktif)
+        +ujiPengingatSekarang()
+    }
+    class NotifikasiViewModel {
+        -_uiState MutableStateFlow
+        +uiState StateFlow~NotifikasiUiState~
+        +muatNotifikasi()
+    }
+    BaseViewModel <|-- PengaturanViewModel
+    BaseViewModel <|-- NotifikasiViewModel
+    PengaturanViewModel --> SettingsRepository
+    PengaturanViewModel --> JadwalPengingat
+    NotifikasiViewModel --> PeriksaDanKirimPengingat
+    Screen <|-- Notifikasi
 ```
 
 Turunan `Screen` lain (`DetailKamar`, `FormKamar`, `CheckIn`, `CheckOut`, `DetailPenghuni`, `CatatPembayaran`, `DetailPembayaran`, `Backup`) tidak digambar agar diagram tetap terbaca. Subclass `BaseViewModel` ditambahkan oleh pemilik fitur.

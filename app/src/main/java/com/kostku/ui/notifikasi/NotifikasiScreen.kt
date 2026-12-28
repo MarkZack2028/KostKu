@@ -25,8 +25,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.usecase.ItemPengingat
-import java.text.NumberFormat
-import java.util.Locale
+import com.kostku.util.formatPeriode
+import com.kostku.util.formatRupiah
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -73,6 +73,13 @@ fun NotifikasiScreen(
                     CircularProgressIndicator()
                 }
 
+                uiState.gagalMemuat -> {
+                    Text("Notifikasi gagal dimuat.")
+                    TextButton(onClick = viewModel::muatNotifikasi) {
+                        Text("Coba Lagi")
+                    }
+                }
+
                 uiState.daftarPengingat.isEmpty() -> {
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -115,10 +122,6 @@ private fun ItemNotifikasi(item: ItemPengingat) {
         StatusTagihan.LUNAS -> "Lunas"
     }
 
-    val nominal = NumberFormat
-        .getCurrencyInstance(Locale("id", "ID"))
-        .format(item.sisa)
-
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -132,8 +135,8 @@ private fun ItemNotifikasi(item: ItemPengingat) {
 
             Text("Penghuni: ${item.namaPenghuni}")
             Text("Kamar: ${item.nomorKamar ?: "-"}")
-            Text("Periode: ${item.periode}")
-            Text("Sisa tagihan: $nominal")
+            Text("Periode: ${item.periode.formatPeriode()}")
+            Text("Sisa tagihan: ${item.sisa.formatRupiah()}")
         }
     }
 }

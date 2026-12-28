@@ -37,7 +37,7 @@ Tujuan tombol:
 
 | Tombol | Tujuan | Catatan |
 |---|---|---|
-| Lonceng | Tab Tagihan | Tab Tagihan belum menerima filter awal, jadi filter "Akan Jatuh Tempo" dan "Menunggak" (D-12) belum terpasang otomatis |
+| Lonceng | `Screen.Notifikasi` (F-08) | Menampilkan tagihan menunggak dan akan jatuh tempo, sama dengan angka badge. Usulan T-07, menunggu konfirmasi tim |
 | Tambah Kamar | `Screen.FormKamar` | |
 | Check-in Penghuni | Tab Kamar | Check-in butuh kamar tertentu, jadi pemilik memilih kamar kosong di daftar |
 | Catat Pembayaran | Tab Tagihan | Pembayaran butuh penghuni tertentu, jadi pemilik memilih dari daftar |
@@ -130,7 +130,6 @@ Belum disimpan di `docs/features/img/`.
 - **Bottom navigation.** Warna dan bentuk sudah sesuai Figma (`ui/KostKuRoot.kt`): tab aktif hijau primer tanpa indikator pil, tab lain abu sekunder, latar putih, garis atas `borderNavigasi`. Ikon masih ikon sementara dari material-icons-core, karena ikon desain untuk tab aktif Kamar, Laporan, dan Pengaturan belum terbaca dari Figma.
 - **Tema selalu terang.** `KostKuTheme` memakai `darkTheme = false` sampai F-08 menyediakan pilihan Terang/Gelap. Figma baru punya desain gelap untuk layar Pengaturan, dan warna status gelap belum terbaca, jadi mengikuti tema sistem menampilkan layar lain tanpa acuan desain (kontras buruk). Skema gelap tetap ada di `Theme.kt` untuk dipakai F-08.
 - **Sapaan dan nama kos.** Figma menulis "Selamat Pagi, Bu Sari" dan "Kos Melati". Tidak ada sumber nama pemilik di `Pengaturan`, jadi sapaan dibuat netral ("Selamat Datang"). Nama kos diambil dari `Pengaturan.namaKos` (bawaan "Kos Saya").
-- **Lonceng belum memfilter Tagihan.** Perlu argumen filter awal di `Screen.Tagihan` (file bersama).
 - **Tanggal dibaca sekali** saat ViewModel dibuat. Jika aplikasi terbuka melewati tengah malam, ringkasan baru ikut berganti setelah layar dibuat ulang.
 - **Ukuran sentuh.** Lonceng 44 dan tautan "Lihat Semua"/"Riwayat" lebih kecil dari 48 dp mengikuti desain. Tautan teks belum diberi area sentuh minimum agar tata letak sama dengan Figma.
 - **Cold start terasa lambat** (spinner sekitar 10 detik pada emulator yang baru menyala). Belum diselidiki apakah berasal dari Beranda atau inisialisasi aplikasi.

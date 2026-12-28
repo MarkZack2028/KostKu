@@ -55,6 +55,15 @@ class PeriksaDanKirimPengingatTest {
     }
 
     @Test
+    fun `daftarPengingat tetap berisi tagihan saat pengingat dimatikan (D-12)`() = runTest {
+        settingsRepo.perbarui { it.copy(pengingatAktif = false) }
+        tagihanRepo.tambahJikaBelumAda(Tagihan(id = 1, penghuniId = 1, periode = YearMonth.of(2027, 2), nominal = 500_000, tanggalJatuhTempo = LocalDate.of(2027, 2, 15)))
+
+        assertEquals(listOf("Dimas"), periksa.daftarPengingat().map { it.namaPenghuni })
+        assertTrue(periksa() is HasilPengingat.TidakAda)
+    }
+
+    @Test
     fun `tidak ada tagihan cocok menghasilkan TidakAda`() = runTest {
         val hasil = periksa()
         assertTrue(hasil is HasilPengingat.TidakAda)
