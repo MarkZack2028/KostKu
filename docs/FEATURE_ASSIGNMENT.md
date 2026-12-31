@@ -71,6 +71,7 @@ Layar berikut ada di desain Figma tetapi bukan fitur F-01 sampai F-12. Keputusan
 | Pencarian kamar (layar 2/02c) | Irisan 1 (Beranda + Kamar) | Niko Aditya Alansyah | F-01 | |
 | Lonceng notifikasi (pintasan ke Tagihan dengan filter "Akan jatuh tempo" dan "Menunggak") | Irisan 4 | belum dicatat | F-04 | Tombolnya ada di Beranda |
 | Grafik batang 6 bulan (layar 12) | tidak dikerjakan di versi ini | - | F-07 | |
+| Denah kamar di tab Kamar (tidak ada di Figma) | Usulan T-08 | belum dicatat | F-01, F-04 | [DENAH-kamar.md](features/DENAH-kamar.md) |
 
 ### Ketergantungan antaranggota dan urutan kerja
 

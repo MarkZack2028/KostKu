@@ -8,7 +8,9 @@ import com.kostku.data.fake.FakeTagihanRepository
 import com.kostku.domain.model.FilterKamar
 import com.kostku.domain.model.Kamar
 import com.kostku.domain.model.Penghuni
+import com.kostku.domain.model.StatusDenah
 import com.kostku.domain.model.StatusKamar
+import com.kostku.domain.model.Tagihan
 import com.kostku.domain.usecase.HitungStatusTagihan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
+import java.time.YearMonth
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KamarListViewModelTest {
@@ -94,5 +97,31 @@ class KamarListViewModelTest {
         val viewModel = KamarListViewModel(FakeKamarRepository(), FakePenghuniRepository(), FakeTagihanRepository(), FakePembayaranRepository(), HitungStatusTagihan(), FakePenyediaTanggal(LocalDate.of(2027, 2, 12)))
 
         assertTrue(viewModel.uiState.value.belumAdaKamar)
+    }
+
+    @Test
+    fun `denah menandai kamar menunggak dan legenda tidak terpengaruh filter`() = runTest {
+        val tagihanRepository = FakeTagihanRepository(
+            listOf(
+                Tagihan(
+                    id = 1,
+                    penghuniId = 1,
+                    periode = YearMonth.of(2027, 1),
+                    nominal = 800_000,
+                    tanggalJatuhTempo = LocalDate.of(2027, 1, 15),
+                ),
+            ),
+        )
+        val viewModel = KamarListViewModel(kamarRepository, penghuniRepository, tagihanRepository, FakePembayaranRepository(), HitungStatusTagihan(), FakePenyediaTanggal(LocalDate.of(2027, 2, 12)))
+
+        viewModel.pilihTampilan(TampilanKamar.DENAH)
+        viewModel.pilihFilter(FilterKamar.TERISI)
+
+        val state = viewModel.uiState.value
+        assertEquals(TampilanKamar.DENAH, state.tampilan)
+        assertEquals(listOf(StatusDenah.MENUNGGAK), state.daftar.map { it.statusDenah })
+        assertEquals(1, state.jumlahPerStatusDenah[StatusDenah.MENUNGGAK])
+        assertEquals(1, state.jumlahPerStatusDenah[StatusDenah.KOSONG])
+        assertEquals(0, state.jumlahPerStatusDenah[StatusDenah.LUNAS])
     }
 }

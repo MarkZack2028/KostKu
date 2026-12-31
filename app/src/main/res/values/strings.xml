@@ -37,6 +37,13 @@
     <string name="kamar_kosong_isi">Tambahkan kamar pertama untuk mulai mencatat penghuni dan tagihan.</string>
     <string name="kamar_tidak_cocok">Tidak ada kamar yang cocok dengan pencarian atau filter.</string>
     <string name="kamar_tidak_ditemukan">Kamar tidak ditemukan.</string>
+    <string name="tampilan_daftar">Daftar</string>
+    <string name="tampilan_denah">Denah</string>
+    <string name="denah_kosong">Kosong</string>
+    <string name="denah_lunas">Lunas</string>
+    <string name="denah_belum">Belum bayar</string>
+    <string name="denah_menunggak">Menunggak</string>
+    <string name="legenda_denah">%1$s (%2$d)</string>
     <string name="aksi_tambah_kamar">Tambah Kamar</string>
     <string name="aksi_kembali">Kembali</string>
     <string name="aksi_ubah_kamar">Ubah kamar</string>

@@ -25,6 +25,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -50,7 +53,7 @@ import com.kostku.ui.theme.KostKuTheme
 import com.kostku.util.formatRupiah
 
 /**
- * Layar 2 Daftar Kamar (FR-01, US-01). [pesanMasuk] adalah pesan dari layar lain,
+ * Layar 2 Daftar Kamar (FR-01, US-01), bisa diganti ke tampilan [DenahKamar]. [pesanMasuk] adalah pesan dari layar lain,
  * misalnya setelah kamar disimpan atau dihapus, yang ditampilkan sebagai snackbar.
  */
 @Composable
@@ -81,6 +84,7 @@ fun KamarListScreen(
         snackbarHostState = snackbarHostState,
         onKueriBerubah = viewModel::ubahKueri,
         onFilterDipilih = viewModel::pilihFilter,
+        onTampilanDipilih = viewModel::pilihTampilan,
         onTambahKamar = onTambahKamar,
         onPilihKamar = onPilihKamar,
     )
@@ -94,6 +98,7 @@ fun KamarListContent(
     onFilterDipilih: (FilterKamar) -> Unit,
     onTambahKamar: () -> Unit,
     onPilihKamar: (Long) -> Unit,
+    onTampilanDipilih: (TampilanKamar) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -121,6 +126,7 @@ fun KamarListContent(
                 KamarKosong(onTambahKamar = onTambahKamar)
                 return@Column
             }
+            PilihanTampilan(terpilih = uiState.tampilan, onTampilanDipilih = onTampilanDipilih)
             KolomCariKamar(kueri = uiState.kueri, onKueriBerubah = onKueriBerubah)
             ChipFilterKamar(uiState = uiState, onFilterDipilih = onFilterDipilih)
             AnimatedVisibility(visible = !uiState.isLoading && uiState.daftar.isEmpty()) {
@@ -130,23 +136,63 @@ fun KamarListContent(
                     modifier = Modifier.padding(Dimens.MarginLayar),
                 )
             }
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = Dimens.MarginLayar,
-                    end = Dimens.MarginLayar,
-                    bottom = Dimens.RuangBawahFab,
-                ),
-                verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(items = uiState.daftar, key = { it.id }) { item ->
-                    KartuKamar(
-                        item = item,
-                        onClick = { onPilihKamar(item.id) },
-                        modifier = Modifier.animateItem(),
-                    )
-                }
+            when (uiState.tampilan) {
+                TampilanKamar.DAFTAR -> DaftarKamar(daftar = uiState.daftar, onPilihKamar = onPilihKamar)
+                TampilanKamar.DENAH -> DenahKamar(
+                    daftar = uiState.daftar,
+                    jumlahPerStatus = uiState.jumlahPerStatusDenah,
+                    onPilihKamar = onPilihKamar,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun DaftarKamar(daftar: List<KamarItemUi>, onPilihKamar: (Long) -> Unit) {
+    LazyColumn(
+        contentPadding = PaddingValues(
+            start = Dimens.MarginLayar,
+            end = Dimens.MarginLayar,
+            bottom = Dimens.RuangBawahFab,
+        ),
+        verticalArrangement = Arrangement.spacedBy(Dimens.JarakKecil),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        items(items = daftar, key = { it.id }) { item ->
+            KartuKamar(
+                item = item,
+                onClick = { onPilihKamar(item.id) },
+                modifier = Modifier.animateItem(),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PilihanTampilan(terpilih: TampilanKamar, onTampilanDipilih: (TampilanKamar) -> Unit) {
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Dimens.MarginLayar, end = Dimens.MarginLayar, bottom = Dimens.JarakKecil),
+    ) {
+        TampilanKamar.entries.forEachIndexed { indeks, tampilan ->
+            SegmentedButton(
+                selected = terpilih == tampilan,
+                onClick = { onTampilanDipilih(tampilan) },
+                shape = SegmentedButtonDefaults.itemShape(index = indeks, count = TampilanKamar.entries.size),
+                label = {
+                    Text(
+                        stringResource(
+                            when (tampilan) {
+                                TampilanKamar.DAFTAR -> R.string.tampilan_daftar
+                                TampilanKamar.DENAH -> R.string.tampilan_denah
+                            },
+                        ),
+                    )
+                },
+            )
         }
     }
 }
@@ -267,6 +313,7 @@ private fun KamarListPreview() {
             onFilterDipilih = {},
             onTambahKamar = {},
             onPilihKamar = {},
+            onTampilanDipilih = {},
         )
     }
 }
@@ -281,6 +328,7 @@ private fun KamarListKosongPreview() {
             onFilterDipilih = {},
             onTambahKamar = {},
             onPilihKamar = {},
+            onTampilanDipilih = {},
         )
     }
 }

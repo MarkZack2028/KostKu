@@ -2,9 +2,11 @@ package com.kostku.ui.kamar
 
 import com.kostku.domain.model.FilterKamar
 import com.kostku.domain.model.KamarDenganPenghuni
+import com.kostku.domain.model.StatusDenah
 import com.kostku.domain.model.StatusKamar
 import com.kostku.domain.model.StatusTagihan
 import com.kostku.domain.model.denganPenghuniAktif
+import com.kostku.domain.model.jumlahPerStatus
 import com.kostku.domain.model.saringKamar
 import com.kostku.domain.repository.KamarRepository
 import com.kostku.domain.model.denganSisa
@@ -22,7 +24,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
-/** Satu baris di daftar kamar. */
+/** Cara menampilkan kamar di tab Kamar. Pilihan bertahan selama ViewModel hidup, tidak disimpan. */
+enum class TampilanKamar { DAFTAR, DENAH }
+
+/** Satu baris di daftar kamar, sekaligus satu kotak di denah. */
 data class KamarItemUi(
     val id: Long,
     val nomorKamar: String,
@@ -31,7 +36,9 @@ data class KamarItemUi(
     val namaPenghuni: String?,
     /** Badge tagihan terburuk (UC-01 A1, F-04). Null jika kamar kosong atau penghuninya belum punya tagihan. */
     val statusTagihanTerburuk: StatusTagihan? = null,
-)
+) {
+    val statusDenah: StatusDenah get() = StatusDenah.dari(status, statusTagihanTerburuk)
+}
 
 data class KamarListUiState(
     val isLoading: Boolean = true,
@@ -41,6 +48,9 @@ data class KamarListUiState(
     val jumlahSemua: Int = 0,
     val jumlahTerisi: Int = 0,
     val jumlahKosong: Int = 0,
+    val tampilan: TampilanKamar = TampilanKamar.DAFTAR,
+    /** Angka legenda denah, dihitung dari semua kamar aktif (tidak terpengaruh filter dan pencarian). */
+    val jumlahPerStatusDenah: Map<StatusDenah, Int> = emptyMap(),
 ) {
     /** Belum ada kamar sama sekali, bukan sekadar hasil filter yang kosong (UC-01 A3). */
     val belumAdaKamar: Boolean get() = !isLoading && jumlahSemua == 0
@@ -59,6 +69,7 @@ class KamarListViewModel @Inject constructor(
 
     private val _filter = MutableStateFlow(FilterKamar.SEMUA)
     private val _kueri = MutableStateFlow("")
+    private val _tampilan = MutableStateFlow(TampilanKamar.DAFTAR)
     private val _uiState = MutableStateFlow(KamarListUiState())
     val uiState: StateFlow<KamarListUiState> = _uiState.asStateFlow()
 
@@ -81,7 +92,8 @@ class KamarListViewModel @Inject constructor(
                 },
                 _filter,
                 _kueri,
-            ) { (kamar, penghuniAktif, statusTerburuk), filter, kueri ->
+                _tampilan,
+            ) { (kamar, penghuniAktif, statusTerburuk), filter, kueri, tampilan ->
                 val semua = kamar.denganPenghuniAktif(penghuniAktif)
                 KamarListUiState(
                     isLoading = false,
@@ -91,6 +103,8 @@ class KamarListViewModel @Inject constructor(
                     jumlahSemua = semua.size,
                     jumlahTerisi = semua.count { it.status == StatusKamar.TERISI },
                     jumlahKosong = semua.count { it.status == StatusKamar.KOSONG },
+                    tampilan = tampilan,
+                    jumlahPerStatusDenah = semua.map { it.keItemUi(statusTerburuk).statusDenah }.jumlahPerStatus(),
                 )
             }.collect { state -> _uiState.value = state }
         }
@@ -104,6 +118,11 @@ class KamarListViewModel @Inject constructor(
     fun ubahKueri(kueri: String) {
         _kueri.value = kueri
         _uiState.update { it.copy(kueri = kueri) }
+    }
+
+    fun pilihTampilan(tampilan: TampilanKamar) {
+        _tampilan.value = tampilan
+        _uiState.update { it.copy(tampilan = tampilan) }
     }
 
     private fun KamarDenganPenghuni.keItemUi(statusTerburuk: Map<Long, StatusTagihan?>) = KamarItemUi(
