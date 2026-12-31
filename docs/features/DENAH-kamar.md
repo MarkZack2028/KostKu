@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Pemilik | (belum dicatat) |
+| Pemilik | Niko Aditya Alansyah |
 | Branch / PR | `feature/denah-kamar` / belum ada PR |
 | Status | Kode dan tes selesai, menunggu konfirmasi tim dan PR |
 | Tanggal selesai | 31 Desember 2026 |

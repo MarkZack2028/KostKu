@@ -1,8 +1,8 @@
 # Bukti Requirement: DENAH Denah Kamar
 
 - Tanggal: 2026-12-31
-- Pengerja: MarkZack2028 (git user). Pemilik fitur belum dicatat di `docs/FEATURE_ASSIGNMENT.md`
-- Branch/commit: `feature/denah-kamar`, berbasis `ff9030a`. Kode belum di-commit saat laporan ini ditulis
+- Pengerja: MarkZack2028 (git user), pemilik fitur Niko Aditya Alansyah
+- Branch/commit: `feature/denah-kamar`, berbasis `ff9030a`. Commit fitur `462ae15`
 - FR/BR/SC terkait: fitur di luar PRD (usulan T-08, menunggu konfirmasi tim). Memakai FR-01, FR-05, FR-08, FR-11; BR-01 dan BR-07
 
 ## Ringkasan fitur
