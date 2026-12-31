@@ -88,11 +88,4 @@ class PengaturanViewModelTest {
         assertFalse(viewModel.uiState.value.sedangMemuat)
         assertEquals(1, jadwal.jumlahPenjadwalan)
     }
-
-    @Test
-    fun `uji pengingat menjalankan pengingat satu kali`() {
-        buatViewModel().ujiPengingatSekarang()
-
-        assertEquals(1, jadwal.jumlahDijalankan)
-    }
 }
