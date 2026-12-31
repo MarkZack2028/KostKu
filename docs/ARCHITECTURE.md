@@ -206,6 +206,11 @@ classDiagram
     HasilHapusKamar <|-- DihapusPermanen
     class GalatKamar { <<enumeration>> }
     class FilterKamar { <<enumeration>> }
+    class TampilanKamar { <<enumeration>> }
+    class StatusDenah {
+        <<enumeration>>
+        +dari(statusKamar, statusTagihanTerburuk)$ StatusDenah
+    }
     class KamarDenganPenghuni {
         +kamar Kamar
         +penghuniAktif Penghuni?
@@ -225,6 +230,7 @@ classDiagram
         +uiState StateFlow~KamarListUiState~
         +pilihFilter(filter)
         +ubahKueri(kueri)
+        +pilihTampilan(tampilan)
     }
     class DetailKamarViewModel {
         -_uiState MutableStateFlow
@@ -241,6 +247,10 @@ classDiagram
     BaseViewModel <|-- FormKamarViewModel
     KamarListViewModel ..> KamarDenganPenghuni
     KamarListViewModel ..> FilterKamar
+    KamarListViewModel ..> TampilanKamar
+    KamarListViewModel ..> StatusDenah
+    StatusDenah ..> StatusKamar
+    StatusDenah ..> StatusTagihan
     DetailKamarViewModel --> HapusAtauArsipkanKamar
     FormKamarViewModel --> SimpanKamar
 

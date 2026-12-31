@@ -67,6 +67,7 @@ fun DetailKamarScreen(
     onSelesaiHapus: (String) -> Unit,
     pesanMasuk: String?,
     onPesanDitampilkan: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: DetailKamarViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,6 +101,7 @@ fun DetailKamarScreen(
         onCheckOut = onCheckOut,
         onLihatPenghuni = onLihatPenghuni,
         onKonfirmasiHapus = viewModel::hapus,
+        modifier = modifier,
     )
 }
 

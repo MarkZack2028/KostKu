@@ -1,6 +1,9 @@
 package com.kostku.ui.navigation
 
 import com.kostku.ui.pembayaran.DetailPembayaranScreen
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,9 +30,12 @@ import androidx.navigation.navArgument
 import com.kostku.R
 import com.kostku.ui.beranda.BerandaScreen
 import com.kostku.ui.components.PlaceholderScreen
+import com.kostku.ui.components.SediakanTransisiBersama
+import com.kostku.ui.components.batasBersama
 import com.kostku.ui.kamar.DetailKamarScreen
 import com.kostku.ui.kamar.FormKamarScreen
 import com.kostku.ui.kamar.KamarListScreen
+import com.kostku.ui.kamar.kunciTransisiKamar
 import com.kostku.ui.pembayaran.CatatPembayaranScreen
 import com.kostku.ui.pengaturan.PengaturanScreen
 import com.kostku.ui.rekap.RekapScreen
@@ -45,9 +51,23 @@ import com.kostku.ui.theme.Dimens
  * Peta semua rute. File bersama: setiap pemilik fitur mengganti PlaceholderScreen miliknya
  * dengan layar sebenarnya, tanpa mengubah rute fitur lain.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun KostKuNavHost(
     navController: NavHostController,
+    modifier: Modifier = Modifier,
+) {
+    // Pembungkus ini memungkinkan kotak di denah kamar membesar menjadi layar Detail Kamar.
+    SharedTransitionLayout(modifier = modifier) {
+        PetaRute(navController = navController, transisi = this)
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun PetaRute(
+    navController: NavHostController,
+    transisi: SharedTransitionScope,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -72,12 +92,14 @@ fun KostKuNavHost(
         }
         composable(Screen.Kamar.route) { entry ->
             val pesan by entry.pesanMasuk()
-            KamarListScreen(
-                onTambahKamar = { navController.navigate(Screen.FormKamar.buatRute()) },
-                onPilihKamar = { kamarId -> navController.navigate(Screen.DetailKamar.buatRute(kamarId)) },
-                pesanMasuk = pesan,
-                onPesanDitampilkan = { entry.hapusPesanMasuk() },
-            )
+            SediakanTransisiBersama(transisi, this) {
+                KamarListScreen(
+                    onTambahKamar = { navController.navigate(Screen.FormKamar.buatRute()) },
+                    onPilihKamar = { kamarId -> navController.navigate(Screen.DetailKamar.buatRute(kamarId)) },
+                    pesanMasuk = pesan,
+                    onPesanDitampilkan = { entry.hapusPesanMasuk() },
+                )
+            }
         }
         composable(Screen.Tagihan.route) {
             TagihanScreen(
@@ -105,16 +127,22 @@ fun KostKuNavHost(
             arguments = listOf(navArgument(Screen.DetailKamar.ARG_KAMAR_ID) { type = NavType.LongType }),
         ) { entry ->
             val pesan by entry.pesanMasuk()
-            DetailKamarScreen(
-                onKembali = { navController.popBackStack() },
-                onUbahKamar = { kamarId -> navController.navigate(Screen.FormKamar.buatRute(kamarId)) },
-                onCheckIn = { kamarId -> navController.navigate(Screen.CheckIn.buatRute(kamarId)) },
-                onCheckOut = { penghuniId -> navController.navigate(Screen.CheckOut.buatRute(penghuniId)) },
-                onLihatPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
-                onSelesaiHapus = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
-                pesanMasuk = pesan,
-                onPesanDitampilkan = { entry.hapusPesanMasuk() },
-            )
+            val kamarId = requireNotNull(entry.arguments?.getLong(Screen.DetailKamar.ARG_KAMAR_ID)) {
+                "Argumen ${Screen.DetailKamar.ARG_KAMAR_ID} wajib ada untuk membuka detail kamar."
+            }
+            SediakanTransisiBersama(transisi, this) {
+                DetailKamarScreen(
+                    onKembali = { navController.popBackStack() },
+                    onUbahKamar = { kamarId -> navController.navigate(Screen.FormKamar.buatRute(kamarId)) },
+                    onCheckIn = { kamarId -> navController.navigate(Screen.CheckIn.buatRute(kamarId)) },
+                    onCheckOut = { penghuniId -> navController.navigate(Screen.CheckOut.buatRute(penghuniId)) },
+                    onLihatPenghuni = { penghuniId -> navController.navigate(Screen.DetailPenghuni.buatRute(penghuniId)) },
+                    onSelesaiHapus = { pesanSelesai -> navController.kembaliDenganPesan(pesanSelesai) },
+                    pesanMasuk = pesan,
+                    onPesanDitampilkan = { entry.hapusPesanMasuk() },
+                    modifier = Modifier.batasBersama(kunciTransisiKamar(kamarId)),
+                )
+            }
         }
         composable(
             route = Screen.FormKamar.route,

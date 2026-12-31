@@ -61,6 +61,9 @@ object Dimens {
     /** Padding dalam kartu kecil di Beranda (kartu ringkasan kamar dan aksi cepat). */
     val PaddingKartuKecil = 13.dp
 
+    /** Lebar dan tinggi minimum satu kotak di denah kamar (tiga kolom di ponsel 360 dp). */
+    val UkuranKotakDenah = 100.dp
+
     /** Ukuran sentuh minimum aksesibilitas Android. */
     val UkuranSentuhMinimum = 48.dp
 
